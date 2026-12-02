@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
-import MouseFollower from "@/components/MouseFollower";
 import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
-import ParticleField from "@/components/ParticleField";
 import CommandPalette from "@/components/CommandPalette";
 import ThemeSync from "@/components/ThemeProvider";
 
@@ -27,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Nitish Mohan Kudave — Full Stack Developer",
   description:
-    "Full Stack Developer specializing in Python, Django, React.js, Next.js, Flutter, and AWS. Crafting resilient web platforms and interactive digital products.",
+    "Full Stack Developer specializing in Python, Django, React.js, Next.js, Flutter, and AWS. Designing and building reliable web platforms and mobile products.",
   keywords: [
     "Nitish Mohan Kudave",
     "Full Stack Developer",
@@ -49,15 +47,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col">
         <ThemeSync />
         <ScrollProgress />
-        <MouseFollower />
-        <ParticleField />
         <Navbar />
         <CommandPalette />
         {children}

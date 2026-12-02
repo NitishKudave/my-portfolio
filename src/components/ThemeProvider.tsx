@@ -2,19 +2,19 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-export type ThemeMode = "dark" | "light";
+export type ThemeMode = "light" | "dark";
 
-const STORAGE_KEY = "nmk-portfolio-theme";
+const STORAGE_KEY = "nmk-portfolio-theme-v2";
 const THEME_EVENT = "nmk-theme-change";
 
 function getSnapshot(): ThemeMode {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   const saved = window.localStorage.getItem(STORAGE_KEY);
-  return saved === "light" ? "light" : "dark";
+  return saved === "dark" ? "dark" : "light";
 }
 
 function getServerSnapshot(): ThemeMode {
-  return "dark";
+  return "light";
 }
 
 function subscribe(callback: () => void): () => void {
@@ -31,7 +31,7 @@ export function useTheme() {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggleTheme = () => {
-    const next: ThemeMode = theme === "dark" ? "light" : "dark";
+    const next: ThemeMode = theme === "light" ? "dark" : "light";
     window.localStorage.setItem(STORAGE_KEY, next);
     document.documentElement.setAttribute("data-theme", next);
     window.dispatchEvent(new CustomEvent(THEME_EVENT));

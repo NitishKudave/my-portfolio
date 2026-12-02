@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
-import { Shield, Zap, Layers, CloudCog, Copy, Check } from "lucide-react";
+import { Copy, Check } from "lucide-react";
 import studioImg from "@/assets/studio-3d.jpg";
 import SectionHeader from "@/components/SectionHeader";
 import SpotlightCard from "@/components/SpotlightCard";
@@ -16,7 +16,7 @@ function AnimatedCounter({ target, suffix = "" }: { target: number; suffix?: str
   useEffect(() => {
     if (!isInView) return;
     let rafId = 0;
-    const duration = 1500;
+    const duration = 1400;
     const startTime = performance.now();
 
     const tick = (now: number) => {
@@ -43,62 +43,35 @@ function AnimatedCounter({ target, suffix = "" }: { target: number; suffix?: str
 const bioTabs = [
   {
     id: "story",
-    label: "Story",
+    label: "Overview",
     paragraphs: [
-      "I'm a results-driven Full Stack Developer with 3+ years of experience crafting secure, scalable web platforms and mobile applications across Python, Django, React.js, Next.js, and Flutter.",
-      "From high-security institutional portals and B2B export marketplaces to AI smart-home gatekeepers and cross-platform streaming apps, I love turning complex workflows into clean, reliable software.",
+      "I'm a Full Stack Developer based in Pune with over 3 years of experience building production web applications, backend APIs, and cross-platform mobile apps.",
+      "My daily stack pairs Python & Django REST Framework on the backend with TypeScript, React, Next.js, and Flutter on the client — backed by PostgreSQL, Docker, and AWS.",
     ],
   },
   {
     id: "recruiter",
-    label: "Recruiter TL;DR",
+    label: "For Hiring Teams",
     paragraphs: [
-      "Currently Web Developer at Raygain Technologies (Pune), with prior Python/Django experience serving 1,000+ active users at Globe Minds Technologies.",
-      "Strongest fit for Full Stack Engineer, Python/Django Backend, or Next.js/React product roles where security (RBAC, OAuth 2.0), API reliability (99.9% uptime), and cloud shipping (AWS, Docker, CI/CD) matter.",
+      "Currently Web Developer at Raygain Technologies, following 2+ years as a Python Developer at Globe Minds Technologies building Django platforms for 1,000+ users.",
+      "Experienced owning full delivery lifecycles from database schema design and role-based access control (RBAC) to frontend performance and CI/CD deployment.",
     ],
   },
   {
     id: "architecture",
-    label: "Architecture DNA",
+    label: "How I Build",
     paragraphs: [
-      "Backend-first rigor paired with modern frontend motion: Django REST Framework + PostgreSQL schemas, Next.js App Router + TypeScript UIs, and Flutter native builds.",
-      "Automated deployments on AWS, Vercel, and Render backed by structured error handling, strict access control, and fast query profiling.",
+      "I prioritize clean API contracts, strict authentication (OAuth 2.0, RBAC, CSRF/input hardening), and predictable state management over unnecessary complexity.",
+      "Whether shipping a B2B agricultural export catalog, a healthcare coordination portal, or an AWS Bedrock smart-home assistant, reliability comes first.",
     ],
   },
 ] as const;
 
 const stats = [
-  { value: 3, suffix: "+", label: "Years Experience", accent: "text-[var(--accent-gold)]" },
-  { value: 12, suffix: "+", label: "GitHub & Prod Apps", accent: "text-[var(--accent-coral)]" },
-  { value: 5, suffix: "+", label: "Cloud Deployments", accent: "text-[var(--accent-emerald)]" },
-  { value: 99, suffix: "%", label: "Uptime APIs", accent: "text-[var(--accent-gold)]" },
-];
-
-const pillars = [
-  {
-    icon: <Shield size={18} />,
-    title: "Security-First Auth",
-    desc: "RBAC, OAuth 2.0, and hardened Django & API access controls.",
-    color: "#34d399",
-  },
-  {
-    icon: <Zap size={18} />,
-    title: "High-Uptime APIs",
-    desc: "Fast RESTful architectures serving 1000+ active users reliably.",
-    color: "#f59e0b",
-  },
-  {
-    icon: <Layers size={18} />,
-    title: "Web & Mobile Craft",
-    desc: "Responsive Next.js / React apps and native-feel Flutter builds.",
-    color: "#fb7185",
-  },
-  {
-    icon: <CloudCog size={18} />,
-    title: "Cloud & CI/CD",
-    desc: "Automated Docker builds, AWS deployments, and Linux ops.",
-    color: "#fbbf24",
-  },
+  { value: 3, suffix: "+", label: "Years Experience" },
+  { value: 12, suffix: "+", label: "Public & Prod Repos" },
+  { value: 1000, suffix: "+", label: "Active App Users" },
+  { value: 99, suffix: "%", label: "API Reliability" },
 ];
 
 export default function About() {
@@ -114,68 +87,65 @@ export default function About() {
   };
 
   return (
-    <section id="about" className="py-28 w-full max-w-6xl mx-auto px-6 relative z-10">
+    <section id="about" className="py-24 w-full max-w-6xl mx-auto px-6 relative z-10">
       <SectionHeader
         index="01"
-        label="About Me"
-        title="Crafted for Scale & Precision"
-        subtitle="Switch perspectives below or explore my workstation & engineering metrics."
+        label="About"
+        title="Engineering with Clarity & Reliability"
+        subtitle="Full-stack development focused on clean architecture, secure backends, and responsive interfaces."
       />
 
-      {/* Asymmetric Bento Grid */}
-      <div className="grid lg:grid-cols-12 gap-6">
-        {/* Left: Interactive Bio Switcher */}
+      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left: Clean Narrative + Perspective Switcher */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.55 }}
+          transition={{ duration: 0.45 }}
           className="lg:col-span-7"
         >
           <SpotlightCard className="p-7 sm:p-8 h-full flex flex-col justify-between">
             <div>
-              {/* Perspective Switcher Tabs */}
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--surface-muted)] border border-[var(--border-subtle)]">
-                  {bioTabs.map((tab) => {
-                    const active = tab.id === activeBio;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setActiveBio(tab.id)}
-                        className={`relative px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors cursor-pointer ${
-                          active ? "text-[#14110b] font-bold" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                        }`}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="aboutBioTab"
-                            className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-400 to-rose-400"
-                            transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                          />
-                        )}
-                        <span className="relative z-10">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <span className="text-xs font-mono text-[var(--text-muted)]">Pune • Full Stack</span>
+              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-muted)] border border-[var(--border-subtle)] mb-6">
+                {bioTabs.map((tab) => {
+                  const active = tab.id === activeBio;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveBio(tab.id)}
+                      className={`relative px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? "text-[var(--text-primary)] font-semibold"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="aboutBioTab"
+                          className="absolute inset-0 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-sm"
+                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentBio.id}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22 }}
-                  className="space-y-4 min-h-[145px]"
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-4 min-h-[140px]"
                 >
-                  <p className="text-[var(--text-primary)] leading-relaxed text-base md:text-[1.03rem]">
+                  <p className="text-[var(--text-primary)] leading-relaxed text-base sm:text-[1.04rem]">
                     {currentBio.paragraphs[0]}
                   </p>
-                  <p className="text-[var(--text-secondary)] leading-relaxed text-sm md:text-[0.95rem]">
+                  <p className="text-[var(--text-secondary)] leading-relaxed text-sm sm:text-[0.95rem]">
                     {currentBio.paragraphs[1]}
                   </p>
                 </motion.div>
@@ -183,22 +153,22 @@ export default function About() {
             </div>
 
             <div className="mt-7 pt-5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
-              <div className="text-xs font-mono text-[var(--text-secondary)]">
-                Direct email: <span className="text-[var(--text-primary)] font-semibold">nitishkudave111@gmail.com</span>
-              </div>
+              <span className="text-xs font-mono text-[var(--text-muted)]">
+                nitishkudave111@gmail.com
+              </span>
               <button
                 type="button"
                 onClick={copyEmail}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono bg-[var(--surface-muted)] hover:bg-amber-500/15 border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-muted)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
-                    <Check size={13} className="text-[var(--accent-emerald)]" />
-                    <span className="text-[var(--accent-emerald)]">Copied!</span>
+                    <Check size={13} className="text-[var(--status-green)]" />
+                    <span>Copied</span>
                   </>
                 ) : (
                   <>
-                    <Copy size={13} className="text-[var(--accent-gold)]" />
+                    <Copy size={13} className="text-[var(--text-muted)]" />
                     <span>Copy Email</span>
                   </>
                 )}
@@ -207,84 +177,49 @@ export default function About() {
           </SpotlightCard>
         </motion.div>
 
-        {/* Right: 3D Isometric Developer Workstation Card */}
+        {/* Right: 3D Workstation Artwork */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
+          transition={{ duration: 0.45, delay: 0.08 }}
           className="lg:col-span-5"
         >
-          <SpotlightCard className="p-3 h-full bg-[#121116]">
-            <div className="relative h-full min-h-[260px] rounded-xl overflow-hidden border border-white/10 group">
+          <SpotlightCard className="p-2.5 h-full">
+            <div className="relative h-full min-h-[260px] rounded-xl overflow-hidden bg-[#121116] group">
               <Image
                 src={studioImg}
-                alt="3D Isometric Full-Stack Developer Workstation"
+                alt="3D Isometric Developer Workstation"
                 placeholder="blur"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
-              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent flex items-end justify-between">
+              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/35 to-transparent flex items-end justify-between">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-amber-300">
-                    3D Workspace
-                  </span>
-                  <p className="text-sm font-bold text-white">Full-Stack &amp; Cloud Setup</p>
+                  <p className="text-[11px] font-mono uppercase tracking-wider text-slate-300">
+                    Workstation
+                  </p>
+                  <p className="text-sm font-semibold text-white">Full-Stack &amp; Cloud Environment</p>
                 </div>
-                <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
-                  Online
-                </span>
               </div>
             </div>
           </SpotlightCard>
         </motion.div>
 
-        {/* Middle: 4 Animated KPI Stat Cards */}
+        {/* Bottom: Clean Grounded Metrics Strip */}
         <div className="lg:col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((stat, i) => (
             <motion.div
               key={stat.label}
-              initial={{ opacity: 0, y: 20, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, delay: i * 0.07 }}
-              whileHover={{ y: -4 }}
-            >
-              <SpotlightCard className="p-6 h-full flex flex-col items-center justify-center text-center">
-                <h3 className={`text-4xl md:text-5xl font-black font-display mb-1.5 ${stat.accent}`}>
-                  <AnimatedCounter target={stat.value} suffix={stat.suffix} />
-                </h3>
-                <p className="text-[var(--text-muted)] text-[11px] uppercase tracking-widest font-mono">
-                  {stat.label}
-                </p>
-              </SpotlightCard>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Bottom: 4 Engineering Pillars */}
-        <div className="lg:col-span-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {pillars.map((pillar, i) => (
-            <motion.div
-              key={pillar.title}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: 0.08 + i * 0.06 }}
-              whileHover={{ y: -3 }}
+              transition={{ duration: 0.4, delay: i * 0.06 }}
             >
-              <SpotlightCard className="p-5 h-full">
-                <div
-                  className="w-9 h-9 rounded-lg flex items-center justify-center mb-3.5"
-                  style={{
-                    background: `${pillar.color}18`,
-                    color: pillar.color,
-                    border: `1px solid ${pillar.color}38`,
-                  }}
-                >
-                  {pillar.icon}
+              <SpotlightCard className="p-5 sm:p-6">
+                <div className="text-3xl sm:text-4xl font-bold font-display text-[var(--text-primary)] tracking-tight">
+                  <AnimatedCounter target={stat.value} suffix={stat.suffix} />
                 </div>
-                <h4 className="text-sm font-bold text-[var(--text-primary)] mb-1">{pillar.title}</h4>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{pillar.desc}</p>
+                <p className="text-xs font-mono text-[var(--text-muted)] mt-1">{stat.label}</p>
               </SpotlightCard>
             </motion.div>
           ))}

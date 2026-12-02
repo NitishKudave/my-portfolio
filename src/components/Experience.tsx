@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { Briefcase, Calendar, CheckCircle2 } from "lucide-react";
+import { Calendar } from "lucide-react";
 import SectionHeader from "@/components/SectionHeader";
 import SpotlightCard from "@/components/SpotlightCard";
 
@@ -12,27 +12,24 @@ const experiences = [
     company: "Raygain Technologies",
     date: "June 2023 – Present",
     current: true,
-    desc: "Developed and deployed secure full-stack applications using Python/Django, React.js, and Flutter. Deployed on AWS and Render with automated CI/CD pipelines.",
-    highlights: ["Python/Django", "React.js", "Flutter", "AWS", "CI/CD"],
-    accent: "#f59e0b",
+    desc: "Developing and deploying full-stack web and mobile products using Python/Django, React.js, Next.js, and Flutter, with automated CI/CD deployments on AWS and Render.",
+    highlights: ["Python / Django", "React.js", "Flutter", "AWS", "CI/CD"],
   },
   {
     role: "Python Developer",
     company: "Globe Minds Technologies",
     date: "May 2021 – June 2023",
     current: false,
-    desc: "Developed multiple Django-based applications serving 1000+ users. Applied web security best practices and interactive data visualization techniques.",
-    highlights: ["Django", "1000+ Users", "Web Security", "Data Visualization"],
-    accent: "#fb7185",
+    desc: "Built and maintained multiple Django-based applications serving 1,000+ users. Implemented web security best practices, access controls, and data visualization views.",
+    highlights: ["Django", "1,000+ Users", "Security", "Data Visualization"],
   },
   {
     role: "Python Developer Intern",
     company: "Sagveek Technologies",
     date: "May 2020 – April 2021",
     current: false,
-    desc: "Completed 6 months of structured training followed by a 6-month internship, building core backend engineering skills in Python and web development.",
+    desc: "Completed 6 months of structured training followed by a 6-month internship building foundational backend services and web tooling in Python.",
     highlights: ["Python", "Backend Engineering", "Training", "Web Dev"],
-    accent: "#10b981",
   },
 ];
 
@@ -42,88 +39,69 @@ export default function Experience() {
     target: containerRef,
     offset: ["start 80%", "end 60%"],
   });
-  const lineScale = useSpring(scrollYProgress, { stiffness: 140, damping: 24 });
+  const lineScale = useSpring(scrollYProgress, { stiffness: 160, damping: 28 });
 
   return (
-    <section id="experience" className="py-28 w-full max-w-6xl mx-auto px-6 relative z-10">
+    <section id="experience" className="py-24 w-full max-w-6xl mx-auto px-6 relative z-10">
       <SectionHeader
         index="03"
         label="Experience"
-        title="Career Timeline"
-        subtitle="3+ years shipping production backends, user-facing interfaces, and cloud deployments."
+        title="Work History"
+        subtitle="Three roles across full-stack product delivery, backend engineering, and cloud operations."
       />
 
-      <div ref={containerRef} className="relative max-w-4xl mx-auto pl-7 sm:pl-10">
-        {/* Track */}
-        <div className="absolute left-2.5 sm:left-3.5 top-2 bottom-2 w-[2px] bg-[var(--border-subtle)] rounded-full" />
-
-        {/* Scroll-Drawn Beam */}
+      <div ref={containerRef} className="relative pl-6 sm:pl-9">
+        <div className="absolute left-2 sm:left-3 top-2 bottom-2 w-px bg-[var(--border-subtle)]" />
         <motion.div
           style={{ scaleY: lineScale }}
-          className="absolute left-2.5 sm:left-3.5 top-2 bottom-2 w-[2px] origin-top rounded-full bg-gradient-to-b from-amber-400 via-rose-400 to-emerald-400 shadow-[0_0_14px_rgba(245,158,11,0.55)]"
+          className="absolute left-2 sm:left-3 top-2 bottom-2 w-[2px] origin-top bg-[var(--accent)]"
         />
 
-        <div className="space-y-8">
+        <div className="space-y-6">
           {experiences.map((exp, i) => (
             <motion.div
               key={exp.company}
-              initial={{ opacity: 0, x: -24 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.55, delay: i * 0.1 }}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.45, delay: i * 0.08 }}
               className="relative"
             >
-              {/* Timeline Node */}
               <div
-                className="absolute -left-[25px] sm:-left-[31px] top-7 w-4 h-4 rounded-full bg-[var(--bg)] border-2 flex items-center justify-center z-10"
-                style={{
-                  borderColor: exp.accent,
-                  boxShadow: `0 0 14px ${exp.accent}88`,
-                }}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${exp.current ? "animate-ping" : ""}`}
-                  style={{ background: exp.accent }}
-                />
-              </div>
+                className={`absolute -left-[21px] sm:-left-[29px] top-7 w-3 h-3 rounded-full border-2 bg-[var(--bg)] ${
+                  exp.current ? "border-[var(--status-green)]" : "border-[var(--accent)]"
+                }`}
+              />
 
               <SpotlightCard className="p-6 sm:p-7">
-                <div className="flex flex-wrap items-start justify-between gap-3 mb-3.5">
+                <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
                   <div>
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <h3 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
-                        <Briefcase size={16} style={{ color: exp.accent }} />
+                      <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
                         {exp.role}
                       </h3>
                       {exp.current && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-[var(--accent-emerald)] border border-emerald-500/30">
-                          <CheckCircle2 size={11} /> Current
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-[var(--status-green)] border border-emerald-500/20">
+                          Current
                         </span>
                       )}
                     </div>
-                    <h4 className="font-semibold mt-1 text-sm sm:text-base" style={{ color: exp.accent }}>
-                      {exp.company}
-                    </h4>
+                    <p className="text-sm font-semibold text-[var(--accent)] mt-0.5">{exp.company}</p>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] text-xs font-mono bg-[var(--surface-muted)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-full">
-                    <Calendar size={12} className="text-[var(--accent-gold)]" />
+                  <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)] text-xs font-mono bg-[var(--surface-muted)] border border-[var(--border-subtle)] px-3 py-1 rounded-md">
+                    <Calendar size={12} />
                     {exp.date}
                   </span>
                 </div>
 
-                <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-5">{exp.desc}</p>
+                <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-4">{exp.desc}</p>
 
                 <div className="flex flex-wrap gap-2">
                   {exp.highlights.map((tag) => (
                     <span
                       key={tag}
-                      className="text-xs font-mono px-2.5 py-1 rounded-md border"
-                      style={{
-                        background: `${exp.accent}14`,
-                        color: exp.accent,
-                        borderColor: `${exp.accent}30`,
-                      }}
+                      className="text-xs font-mono px-2.5 py-1 rounded-md bg-[var(--surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
                     >
                       {tag}
                     </span>

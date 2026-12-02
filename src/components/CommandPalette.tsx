@@ -66,55 +66,50 @@ export default function CommandPalette() {
     return [
       {
         id: "about",
-        label: "Jump to About & 3D Studio",
+        label: "About & Workstation",
         group: "Navigate",
-        keywords: "bio stats overview workstation 3d",
-        icon: <User size={16} className="text-[var(--accent-gold)]" />,
+        keywords: "bio stats overview workstation",
+        icon: <User size={16} className="text-[var(--accent)]" />,
         action: () => jump("about"),
       },
       {
         id: "skills",
-        label: "Jump to Technical Skills",
+        label: "Engineering Stack",
         group: "Navigate",
         keywords: "python django react nextjs flutter aws docker",
-        icon: <Cpu size={16} className="text-[var(--accent-coral)]" />,
+        icon: <Cpu size={16} className="text-[var(--accent)]" />,
         action: () => jump("skills"),
       },
       {
         id: "experience",
-        label: "Jump to Career Timeline",
+        label: "Work Experience",
         group: "Navigate",
         keywords: "work career raygain globe minds sagveek",
-        icon: <Briefcase size={16} className="text-[var(--accent-emerald)]" />,
+        icon: <Briefcase size={16} className="text-[var(--accent)]" />,
         action: () => jump("experience"),
       },
       {
         id: "projects",
-        label: "Jump to Live Projects & GitHub",
+        label: "Selected Work & GitHub Projects",
         group: "Navigate",
         keywords: "orbinex oneasha rajnify ring concierge icmr amr iat",
-        icon: <FolderGit2 size={16} className="text-[var(--accent-gold)]" />,
+        icon: <FolderGit2 size={16} className="text-[var(--accent)]" />,
         action: () => jump("projects"),
       },
       {
         id: "contact",
-        label: "Jump to 3D Globe & Contact",
+        label: "Contact & 3D Globe",
         group: "Navigate",
         keywords: "hire message email phone pune globe",
-        icon: <Mail size={16} className="text-[var(--accent-coral)]" />,
+        icon: <Mail size={16} className="text-[var(--accent)]" />,
         action: () => jump("contact"),
       },
       {
         id: "theme",
-        label: theme === "dark" ? "Switch to Light Paper Theme" : "Switch to Dark Studio Theme",
+        label: theme === "light" ? "Switch to Dark Theme" : "Switch to Light Theme",
         group: "Actions",
-        keywords: "theme light dark mode color sun moon",
-        icon:
-          theme === "dark" ? (
-            <Sun size={16} className="text-amber-400" />
-          ) : (
-            <Moon size={16} className="text-amber-600" />
-          ),
+        keywords: "theme light dark mode sun moon",
+        icon: theme === "light" ? <Moon size={16} /> : <Sun size={16} />,
         action: () => {
           toggleTheme();
           setOpen(false);
@@ -125,11 +120,7 @@ export default function CommandPalette() {
         label: copiedEmail ? "Copied nitishkudave111@gmail.com!" : "Copy Email Address",
         group: "Actions",
         keywords: "email gmail copy mail",
-        icon: copiedEmail ? (
-          <Check size={16} className="text-emerald-400" />
-        ) : (
-          <Copy size={16} className="text-[var(--accent-gold)]" />
-        ),
+        icon: copiedEmail ? <Check size={16} className="text-[var(--status-green)]" /> : <Copy size={16} />,
         action: () => {
           navigator.clipboard?.writeText("nitishkudave111@gmail.com");
           setCopiedEmail(true);
@@ -141,7 +132,7 @@ export default function CommandPalette() {
         label: "Download Resume (PDF)",
         group: "Actions",
         keywords: "cv resume pdf download",
-        icon: <ArrowDownToLine size={16} className="text-emerald-400" />,
+        icon: <ArrowDownToLine size={16} />,
         action: () => {
           setOpen(false);
           const a = document.createElement("a");
@@ -155,7 +146,7 @@ export default function CommandPalette() {
         label: "Open GitHub (@NitishKudave)",
         group: "Social",
         keywords: "git code repositories",
-        icon: <ExternalLink size={16} className="text-[var(--text-secondary)]" />,
+        icon: <ExternalLink size={16} />,
         action: () => {
           setOpen(false);
           window.open("https://github.com/NitishKudave", "_blank", "noopener,noreferrer");
@@ -166,7 +157,7 @@ export default function CommandPalette() {
         label: "Open LinkedIn Profile",
         group: "Social",
         keywords: "linkedin network profile",
-        icon: <ExternalLink size={16} className="text-[var(--accent-gold)]" />,
+        icon: <ExternalLink size={16} />,
         action: () => {
           setOpen(false);
           window.open("https://linkedin.com/in/nitish-kudave-674a7b113", "_blank", "noopener,noreferrer");
@@ -206,21 +197,21 @@ export default function CommandPalette() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-[100] bg-black/65 backdrop-blur-md flex items-start justify-center pt-[14vh] px-4"
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-start justify-center pt-[14vh] px-4"
           onClick={() => setOpen(false)}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -12 }}
+            initial={{ opacity: 0, scale: 0.97, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -10 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden"
+            className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
             style={{ background: "var(--modal-bg)" }}
           >
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
-              <Search size={18} className="text-[var(--accent-gold)] shrink-0" />
+              <Search size={17} className="text-[var(--text-muted)] shrink-0" />
               <input
                 type="text"
                 autoFocus
@@ -230,7 +221,7 @@ export default function CommandPalette() {
                   setSelectedIndex(0);
                 }}
                 onKeyDown={handleInputKeyDown}
-                placeholder="Search sections, theme, or actions..."
+                placeholder="Jump to section, switch theme, or copy email..."
                 className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none"
               />
               <button
@@ -259,8 +250,8 @@ export default function CommandPalette() {
                       onClick={item.action}
                       className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm transition-colors cursor-pointer ${
                         active
-                          ? "bg-amber-500/15 text-[var(--text-primary)] border border-amber-400/35"
-                          : "text-[var(--text-secondary)] border border-transparent hover:bg-[var(--surface-muted)]"
+                          ? "bg-[var(--accent-soft)] text-[var(--text-primary)] font-medium"
+                          : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
                       }`}
                     >
                       <span className="flex items-center gap-3">
