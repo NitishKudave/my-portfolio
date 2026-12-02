@@ -1,40 +1,28 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useState, useEffect, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDownToLine,
   ArrowUpRight,
   Mail,
-  Sparkles,
-  MessageCircle,
-  Music,
-  User,
+  Laptop,
+  UserCheck,
+  Power,
 } from "lucide-react";
-import type { AvatarMotion } from "@/components/Avatar3DCanvas";
+import avatarImg from "@/assets/avatar.jpg";
 import TypingAnimation from "@/components/TypingAnimation";
 import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
 
-const Avatar3DCanvas = dynamic(() => import("@/components/Avatar3DCanvas"), { ssr: false });
+const Macbook3DCanvas = dynamic(() => import("@/components/Macbook3DCanvas"), { ssr: false });
 
 const emptySubscribe = () => () => {};
 
-const greetingMessages = [
-  "Hey! Drag me around or switch my animation below.",
-  "3+ years shipping Python, Django, Next.js & Flutter products.",
-  "Open to full-stack engineering roles & consulting.",
-];
-
-const motionButtons: { id: AvatarMotion; label: string; icon: React.ReactNode }[] = [
-  { id: "idle", label: "Idle", icon: <User size={12} /> },
-  { id: "talk", label: "Greet", icon: <MessageCircle size={12} /> },
-  { id: "dance", label: "Dance", icon: <Music size={12} /> },
-];
-
 export default function Hero() {
-  const [motionMode, setMotionMode] = useState<AvatarMotion>("talk");
-  const [waveIndex, setWaveIndex] = useState<number | null>(null);
+  const [stageMode, setStageMode] = useState<"macbook" | "avatar">("macbook");
+  const [lidOpen, setLidOpen] = useState(true);
   const isClient = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -58,20 +46,11 @@ export default function Hero() {
     return () => clearInterval(id);
   }, []);
 
-  const handleMotionClick = (mode: AvatarMotion) => {
-    setMotionMode(mode);
-    if (mode === "talk") {
-      setWaveIndex((prev) => (prev === null ? 0 : (prev + 1) % greetingMessages.length));
-    } else {
-      setWaveIndex(null);
-    }
-  };
-
   return (
     <section className="relative z-10 w-full max-w-6xl mx-auto px-6 pt-28 md:pt-36 pb-16">
       <div className="grid lg:grid-cols-12 gap-12 items-center">
         {/* Left Column */}
-        <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
+        <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -89,7 +68,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="text-4xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-tight text-[var(--text-primary)] leading-[1.08]"
+            className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-[var(--text-primary)] leading-[1.08]"
           >
             Nitish Mohan Kudave
           </motion.h1>
@@ -98,7 +77,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.16, duration: 0.5 }}
-            className="text-xl sm:text-2xl lg:text-3xl mt-3"
+            className="text-xl sm:text-2xl lg:text-[1.75rem] mt-3"
           >
             <TypingAnimation />
           </motion.div>
@@ -162,76 +141,111 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Right Column: Live Moving 3D Humanoid Avatar */}
+        {/* Right Column: Executive 3D MacBook Pro M3 + 3D Avatar Switcher */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-5 flex flex-col items-center lg:items-end"
+          className="lg:col-span-6 flex flex-col items-center lg:items-end"
         >
-          <div className="w-full max-w-[390px]">
+          <div className="w-full max-w-[500px]">
+            {/* Clean Mode Bar */}
             <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                <Sparkles size={12} className="text-[var(--accent)]" />
-                Live 3D Avatar
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                {stageMode === "macbook" ? "Interactive 3D Studio • Drag 360°" : "3D Developer Avatar"}
               </span>
-              <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                Drag to rotate 360°
-              </span>
+
+              <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)]">
+                <button
+                  type="button"
+                  onClick={() => setStageMode("macbook")}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                    stageMode === "macbook"
+                      ? "bg-[var(--accent)] text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Laptop size={12} /> 3D MacBook
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStageMode("avatar")}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                    stageMode === "avatar"
+                      ? "bg-[var(--text-primary)] text-[var(--bg)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <UserCheck size={12} /> 3D Avatar
+                </button>
+              </div>
             </div>
 
             <div className="studio-card rounded-2xl p-2.5">
-              <div
-                className="relative h-[400px] rounded-xl overflow-hidden cursor-grab active:cursor-grabbing"
-                style={{ background: "var(--stage-bg)" }}
-              >
-                <Avatar3DCanvas motionMode={motionMode} />
+              <AnimatePresence mode="wait">
+                {stageMode === "macbook" ? (
+                  <motion.div
+                    key="macbook-3d"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="relative h-[380px] sm:h-[400px] rounded-xl overflow-hidden cursor-grab active:cursor-grabbing"
+                    style={{ background: "var(--stage-bg)" }}
+                  >
+                    <Macbook3DCanvas isOpen={lidOpen} />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="avatar-card"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="relative h-[380px] sm:h-[400px] rounded-xl overflow-hidden"
+                    style={{ background: "var(--stage-bg)" }}
+                  >
+                    <Image
+                      src={avatarImg}
+                      alt="3D Developer Avatar of Nitish Mohan Kudave"
+                      placeholder="blur"
+                      priority
+                      className="w-full h-full object-contain"
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-                <AnimatePresence>
-                  {waveIndex !== null && (
-                    <motion.div
-                      key={waveIndex}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      className="pointer-events-none absolute top-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-white/95 text-[#0f172a] text-xs shadow-lg border border-blue-200/70"
-                    >
-                      <span className="font-semibold text-[#2563eb]">Nitish: </span>
-                      {greetingMessages[waveIndex]}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* Animation Controls */}
-              <div className="px-2 pt-3 pb-1 flex items-center justify-between gap-2 flex-wrap">
-                <div>
-                  <p className="text-sm font-bold text-[var(--text-primary)]">Nitish Kudave</p>
-                  <p className="text-[11px] text-[var(--text-muted)] font-mono">
-                    Interactive 3D Character
-                  </p>
+              {/* Card Footer with Avatar Chip & Lid Control */}
+              <div className="px-2 pt-3 pb-1 flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--border-subtle)] bg-blue-50 shrink-0">
+                    <Image
+                      src={avatarImg}
+                      alt="Nitish Kudave avatar"
+                      width={36}
+                      height={36}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-[var(--text-primary)]">Nitish Kudave</p>
+                    <p className="text-[11px] text-[var(--text-muted)] font-mono">
+                      Full Stack Engineer • 3+ yrs
+                    </p>
+                  </div>
                 </div>
 
-                <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-muted)] border border-[var(--border-subtle)]">
-                  {motionButtons.map((btn) => {
-                    const active = motionMode === btn.id;
-                    return (
-                      <button
-                        key={btn.id}
-                        type="button"
-                        onClick={() => handleMotionClick(btn.id)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[var(--accent)] text-white"
-                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                        }`}
-                      >
-                        {btn.icon}
-                        <span>{btn.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                {stageMode === "macbook" && (
+                  <button
+                    type="button"
+                    onClick={() => setLidOpen((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-muted)] hover:bg-[var(--accent)] hover:text-white text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
+                  >
+                    <Power size={12} />
+                    <span>{lidOpen ? "Close Lid" : "Open Lid"}</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>

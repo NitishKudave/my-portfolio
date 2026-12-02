@@ -68,7 +68,18 @@ export default function Footer() {
 
         <div className="mt-8 pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--text-muted)] font-mono">
           <p>© {new Date().getFullYear()} Nitish Mohan Kudave.</p>
-          <p>Press Ctrl+K for quick menu</p>
+          <p>
+            MacBook Pro 3D model by{" "}
+            <a
+              href="https://sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4"
+              target="_blank"
+              rel="noreferrer"
+              className="underline hover:text-[var(--text-primary)]"
+            >
+              jackbaeten
+            </a>{" "}
+            (CC-BY 4.0) • Press Ctrl+K
+          </p>
         </div>
       </div>
     </footer>
