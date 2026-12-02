@@ -2,17 +2,37 @@
 
 import { useMemo } from "react";
 
+const PALETTE = [
+  "var(--accent-amber)",
+  "var(--accent-coral)",
+  "var(--accent-emerald)",
+  "var(--accent-gold)",
+];
+
+function pseudoRandom(seed: number): number {
+  const x = Math.sin(seed * 9301 + 49297) * 233280;
+  return x - Math.floor(x);
+}
+
+/** Hydration-safe drifting warm golden/emerald dust flecks. */
 export default function ParticleField() {
   const particles = useMemo(() => {
-    return Array.from({ length: 30 }, (_, i) => ({
-      id: i,
-      size: Math.random() * 3 + 1,
-      left: Math.random() * 100,
-      delay: Math.random() * 20,
-      duration: Math.random() * 15 + 15,
-      color: ['var(--color-neon-blue)', 'var(--color-neon-purple)', 'var(--color-neon-cyan)', 'var(--color-neon-pink)'][Math.floor(Math.random() * 4)],
-      opacity: Math.random() * 0.4 + 0.1,
-    }));
+    return Array.from({ length: 24 }, (_, i) => {
+      const r1 = pseudoRandom(i + 1);
+      const r2 = pseudoRandom(i + 37);
+      const r3 = pseudoRandom(i + 73);
+      const r4 = pseudoRandom(i + 109);
+      const r5 = pseudoRandom(i + 149);
+      return {
+        id: i,
+        size: Number((r1 * 2.2 + 1.2).toFixed(2)),
+        left: Number((r2 * 100).toFixed(2)),
+        delay: Number((r3 * 16).toFixed(2)),
+        duration: Number((r4 * 14 + 16).toFixed(2)),
+        color: PALETTE[i % PALETTE.length],
+        opacity: Number((r5 * 0.3 + 0.12).toFixed(2)),
+      };
+    });
   }, []);
 
   return (
