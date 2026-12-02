@@ -1,33 +1,39 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { useState, useEffect, useSyncExternalStore } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDownToLine,
   ArrowUpRight,
-  Box,
-  UserCheck,
-  Hand,
   Mail,
+  Sparkles,
+  MessageCircle,
+  Music,
+  User,
 } from "lucide-react";
-import avatarImg from "@/assets/avatar.jpg";
+import type { AvatarMotion } from "@/components/Avatar3DCanvas";
 import TypingAnimation from "@/components/TypingAnimation";
 import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
 
-const InteractiveScene = dynamic(() => import("@/components/Scene"), { ssr: false });
+const Avatar3DCanvas = dynamic(() => import("@/components/Avatar3DCanvas"), { ssr: false });
 
 const emptySubscribe = () => () => {};
 
 const greetingMessages = [
-  "Hey there! Let's build something awesome together.",
+  "Hey! Drag me around or switch my animation below.",
   "3+ years shipping Python, Django, Next.js & Flutter products.",
-  "Currently open to full-stack engineering roles & consulting.",
+  "Open to full-stack engineering roles & consulting.",
+];
+
+const motionButtons: { id: AvatarMotion; label: string; icon: React.ReactNode }[] = [
+  { id: "idle", label: "Idle", icon: <User size={12} /> },
+  { id: "talk", label: "Greet", icon: <MessageCircle size={12} /> },
+  { id: "dance", label: "Dance", icon: <Music size={12} /> },
 ];
 
 export default function Hero() {
-  const [stageMode, setStageMode] = useState<"avatar" | "orbit3d">("avatar");
+  const [motionMode, setMotionMode] = useState<AvatarMotion>("talk");
   const [waveIndex, setWaveIndex] = useState<number | null>(null);
   const isClient = useSyncExternalStore(
     emptySubscribe,
@@ -35,18 +41,6 @@ export default function Hero() {
     () => false
   );
   const [istTime, setIstTime] = useState("");
-
-  // 3D tilt for the avatar card
-  const cardX = useMotionValue(0);
-  const cardY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(cardY, [-0.5, 0.5], [8, -8]), {
-    stiffness: 180,
-    damping: 22,
-  });
-  const rotateY = useSpring(useTransform(cardX, [-0.5, 0.5], [-9, 9]), {
-    stiffness: 180,
-    damping: 22,
-  });
 
   useEffect(() => {
     const updateClock = () => {
@@ -64,19 +58,13 @@ export default function Hero() {
     return () => clearInterval(id);
   }, []);
 
-  const handleAvatarPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    cardX.set((e.clientX - rect.left) / rect.width - 0.5);
-    cardY.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const resetAvatarTilt = () => {
-    cardX.set(0);
-    cardY.set(0);
-  };
-
-  const triggerWave = () => {
-    setWaveIndex((prev) => (prev === null ? 0 : (prev + 1) % greetingMessages.length));
+  const handleMotionClick = (mode: AvatarMotion) => {
+    setMotionMode(mode);
+    if (mode === "talk") {
+      setWaveIndex((prev) => (prev === null ? 0 : (prev + 1) % greetingMessages.length));
+    } else {
+      setWaveIndex(null);
+    }
   };
 
   return (
@@ -174,128 +162,78 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Right Column: Bright Pastel 3D Avatar + Interactive 3D Playground */}
+        {/* Right Column: Live Moving 3D Humanoid Avatar */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-5 flex flex-col items-center lg:items-end"
         >
-          <div className="w-full max-w-[380px]">
-            {/* Mode Switcher */}
+          <div className="w-full max-w-[390px]">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                {stageMode === "avatar" ? "3D Avatar" : "Interactive 3D Object"}
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                <Sparkles size={12} className="text-[var(--accent)]" />
+                Live 3D Avatar
               </span>
-              <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)]">
-                <button
-                  type="button"
-                  onClick={() => setStageMode("avatar")}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                    stageMode === "avatar"
-                      ? "bg-[var(--text-primary)] text-[var(--bg)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <UserCheck size={12} /> 3D Avatar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStageMode("orbit3d")}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                    stageMode === "orbit3d"
-                      ? "bg-[var(--accent)] text-white"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <Box size={12} /> 3D View
-                </button>
-              </div>
+              <span className="text-[11px] font-mono text-[var(--text-muted)]">
+                Drag to rotate 360°
+              </span>
             </div>
 
-            <AnimatePresence mode="wait">
-              {stageMode === "avatar" ? (
-                <motion.div
-                  key="avatar-card"
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.25 }}
-                  style={{ perspective: 1100 }}
-                  onPointerMove={handleAvatarPointerMove}
-                  onPointerLeave={resetAvatarTilt}
-                >
-                  <motion.div
-                    style={{ rotateX, rotateY }}
-                    className="studio-card rounded-2xl p-2.5"
-                  >
-                    <div
-                      className="relative aspect-square rounded-xl overflow-hidden"
-                      style={{ background: "var(--stage-bg)" }}
+            <div className="studio-card rounded-2xl p-2.5">
+              <div
+                className="relative h-[400px] rounded-xl overflow-hidden cursor-grab active:cursor-grabbing"
+                style={{ background: "var(--stage-bg)" }}
+              >
+                <Avatar3DCanvas motionMode={motionMode} />
+
+                <AnimatePresence>
+                  {waveIndex !== null && (
+                    <motion.div
+                      key={waveIndex}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      className="pointer-events-none absolute top-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-white/95 text-[#0f172a] text-xs shadow-lg border border-blue-200/70"
                     >
-                      <Image
-                        src={avatarImg}
-                        alt="3D Stylized Avatar of Nitish Mohan Kudave"
-                        placeholder="blur"
-                        priority
-                        className="w-full h-full object-cover"
-                      />
+                      <span className="font-semibold text-[#2563eb]">Nitish: </span>
+                      {greetingMessages[waveIndex]}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
-                      <AnimatePresence>
-                        {waveIndex !== null && (
-                          <motion.div
-                            key={waveIndex}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -6 }}
-                            className="absolute top-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-white/95 text-[#0f172a] text-xs shadow-lg border border-blue-200/70"
-                          >
-                            <span className="font-semibold text-[#2563eb]">Nitish: </span>
-                            {greetingMessages[waveIndex]}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
+              {/* Animation Controls */}
+              <div className="px-2 pt-3 pb-1 flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">Nitish Kudave</p>
+                  <p className="text-[11px] text-[var(--text-muted)] font-mono">
+                    Interactive 3D Character
+                  </p>
+                </div>
 
-                    <div className="px-2 pt-3 pb-1 flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-bold text-[var(--text-primary)]">Nitish Kudave</p>
-                        <p className="text-xs text-[var(--text-muted)] font-mono">
-                          3+ yrs • Full Stack Engineer
-                        </p>
-                      </div>
+                <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-muted)] border border-[var(--border-subtle)]">
+                  {motionButtons.map((btn) => {
+                    const active = motionMode === btn.id;
+                    return (
                       <button
+                        key={btn.id}
                         type="button"
-                        onClick={triggerWave}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent-soft)] hover:bg-[var(--accent)] hover:text-white text-[var(--accent)] border border-[var(--accent-border)] transition-colors cursor-pointer"
+                        onClick={() => handleMotionClick(btn.id)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[var(--accent)] text-white"
+                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                        }`}
                       >
-                        <Hand size={13} /> Say Hi
+                        {btn.icon}
+                        <span>{btn.label}</span>
                       </button>
-                    </div>
-                  </motion.div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="orbit-3d-card"
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.25 }}
-                  className="studio-card rounded-2xl p-2.5"
-                >
-                  <div
-                    className="relative h-[380px] rounded-xl overflow-hidden cursor-grab active:cursor-grabbing"
-                    style={{ background: "var(--stage-bg)" }}
-                  >
-                    <InteractiveScene />
-                    <div className="pointer-events-none absolute bottom-3 inset-x-3 flex items-center justify-between text-[11px] font-mono text-[var(--text-secondary)]">
-                      <span>Interactive 3D Sculpture</span>
-                      <span>Drag to rotate</span>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
         </motion.div>
       </div>
