@@ -33,54 +33,45 @@ function SculpturalCore() {
   return (
     <Float speed={1.3} rotationIntensity={0.2} floatIntensity={0.35}>
       <group>
-        {/* Brushed Cobalt & Titanium Core */}
         <mesh>
-          <icosahedronGeometry args={[1.08, 5]} />
+          <icosahedronGeometry args={[1.05, 5]} />
           <MeshDistortMaterial
-            color="#2563eb"
-            emissive="#1e3a8a"
-            emissiveIntensity={0.25}
-            roughness={0.22}
-            metalness={0.82}
-            distort={0.26}
+            color="#3b82f6"
+            emissive="#1d4ed8"
+            emissiveIntensity={0.18}
+            roughness={0.25}
+            metalness={0.65}
+            distort={0.24}
             speed={1.8}
           />
         </mesh>
 
-        {/* Precision Silver Geodesic Cage */}
         <mesh ref={cageRef}>
-          <icosahedronGeometry args={[1.55, 1]} />
-          <meshStandardMaterial
-            color="#cbd5e1"
-            wireframe
-            transparent
-            opacity={0.3}
-          />
+          <icosahedronGeometry args={[1.52, 1]} />
+          <meshStandardMaterial color="#64748b" wireframe transparent opacity={0.35} />
         </mesh>
 
-        {/* Minimal Orbital Rings */}
         <mesh ref={ring1Ref}>
-          <torusGeometry args={[2.18, 0.012, 16, 120]} />
-          <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.2} />
+          <torusGeometry args={[2.12, 0.014, 16, 120]} />
+          <meshStandardMaterial color="#60a5fa" metalness={0.7} roughness={0.25} />
         </mesh>
 
         <mesh ref={ring2Ref}>
-          <torusGeometry args={[2.56, 0.01, 16, 120]} />
-          <meshStandardMaterial color="#3b82f6" metalness={0.7} roughness={0.25} />
+          <torusGeometry args={[2.5, 0.012, 16, 120]} />
+          <meshStandardMaterial color="#a78bfa" metalness={0.7} roughness={0.25} />
         </mesh>
 
-        {/* Clean Geometric Satellites */}
         <group ref={satGroupRef}>
-          <RoundedBox args={[0.28, 0.28, 0.28]} radius={0.05} position={[2.18, 0.3, 0.2]}>
-            <meshStandardMaterial color="#f8fafc" metalness={0.8} roughness={0.18} />
+          <RoundedBox args={[0.28, 0.28, 0.28]} radius={0.05} position={[2.12, 0.3, 0.2]}>
+            <meshStandardMaterial color="#f8fafc" metalness={0.6} roughness={0.2} />
           </RoundedBox>
-          <mesh position={[-2.05, -0.35, 0.55]}>
+          <mesh position={[-2.0, -0.35, 0.55]}>
             <octahedronGeometry args={[0.22, 0]} />
-            <meshStandardMaterial color="#3b82f6" metalness={0.75} roughness={0.2} />
+            <meshStandardMaterial color="#34d399" metalness={0.55} roughness={0.25} />
           </mesh>
-          <mesh position={[0.35, 1.85, -1.1]}>
+          <mesh position={[0.35, 1.8, -1.05]}>
             <dodecahedronGeometry args={[0.2, 0]} />
-            <meshStandardMaterial color="#cbd5e1" metalness={0.82} roughness={0.2} />
+            <meshStandardMaterial color="#fb7185" metalness={0.55} roughness={0.25} />
           </mesh>
         </group>
       </group>
@@ -88,14 +79,14 @@ function SculpturalCore() {
   );
 }
 
-/** Interactive WebGL sculptural canvas contained cleanly inside its studio frame. */
+/** Interactive WebGL sculptural canvas rendered over transparent soft pastel backdrop. */
 export default function Scene() {
   return (
-    <Canvas camera={{ position: [0, 0, 5.4], fov: 45 }} dpr={[1, 1.75]}>
-      <ambientLight intensity={0.65} />
+    <Canvas camera={{ position: [0, 0, 5.3], fov: 45 }} dpr={[1, 1.75]} gl={{ alpha: true }}>
+      <ambientLight intensity={0.9} />
       <directionalLight position={[6, 8, 6]} intensity={1.8} color="#ffffff" />
-      <pointLight position={[-6, -4, 4]} intensity={0.9} color="#60a5fa" />
-      <pointLight position={[4, -4, -4]} intensity={0.6} color="#94a3b8" />
+      <pointLight position={[-6, -4, 4]} intensity={0.9} color="#93c5fd" />
+      <pointLight position={[4, -4, -4]} intensity={0.7} color="#fda4af" />
 
       <SculpturalCore />
       <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={1.0} />

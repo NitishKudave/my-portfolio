@@ -11,7 +11,7 @@ export default function Home() {
     <main className="relative min-h-screen w-full flex flex-col items-center overflow-x-clip bg-grid-pattern">
       <Hero />
       <TechMarquee />
-      <div className="relative z-10 w-full flex flex-col items-center bg-[var(--bg)]">
+      <div className="relative z-10 w-full flex flex-col items-center">
         <About />
         <Skills />
         <Experience />

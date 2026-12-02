@@ -21,7 +21,7 @@ const InteractiveScene = dynamic(() => import("@/components/Scene"), { ssr: fals
 const emptySubscribe = () => () => {};
 
 const greetingMessages = [
-  "Thanks for visiting! Let's build something meaningful.",
+  "Hey there! Let's build something awesome together.",
   "3+ years shipping Python, Django, Next.js & Flutter products.",
   "Currently open to full-stack engineering roles & consulting.",
 ];
@@ -36,7 +36,7 @@ export default function Hero() {
   );
   const [istTime, setIstTime] = useState("");
 
-  // Subtle 3D tilt for the avatar card
+  // 3D tilt for the avatar card
   const cardX = useMotionValue(0);
   const cardY = useMotionValue(0);
   const rotateX = useSpring(useTransform(cardY, [-0.5, 0.5], [8, -8]), {
@@ -82,7 +82,7 @@ export default function Hero() {
   return (
     <section className="relative z-10 w-full max-w-6xl mx-auto px-6 pt-28 md:pt-36 pb-16">
       <div className="grid lg:grid-cols-12 gap-12 items-center">
-        {/* Left Column: Clean Editorial Typography */}
+        {/* Left Column */}
         <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -125,7 +125,6 @@ export default function Hero() {
             with Python, Django, React.js, Next.js, and Flutter — deployed cleanly on AWS and Vercel.
           </motion.p>
 
-          {/* Clean Action Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -148,7 +147,6 @@ export default function Hero() {
             </a>
           </motion.div>
 
-          {/* Clean Social Row */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -176,7 +174,7 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Right Column: Clean Editorial 3D Avatar + Interactive 3D Playground */}
+        {/* Right Column: Bright Pastel 3D Avatar + Interactive 3D Playground */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -184,7 +182,7 @@ export default function Hero() {
           className="lg:col-span-5 flex flex-col items-center lg:items-end"
         >
           <div className="w-full max-w-[380px]">
-            {/* Segmented Mode Switcher */}
+            {/* Mode Switcher */}
             <div className="flex items-center justify-between mb-3">
               <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
                 {stageMode === "avatar" ? "3D Avatar" : "Interactive 3D Object"}
@@ -199,7 +197,7 @@ export default function Hero() {
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  <UserCheck size={12} /> Portrait
+                  <UserCheck size={12} /> 3D Avatar
                 </button>
                 <button
                   type="button"
@@ -229,9 +227,12 @@ export default function Hero() {
                 >
                   <motion.div
                     style={{ rotateX, rotateY }}
-                    className="studio-card rounded-2xl p-2.5 bg-[var(--surface)]"
+                    className="studio-card rounded-2xl p-2.5"
                   >
-                    <div className="relative aspect-square rounded-xl overflow-hidden bg-[#141318]">
+                    <div
+                      className="relative aspect-square rounded-xl overflow-hidden"
+                      style={{ background: "var(--stage-bg)" }}
+                    >
                       <Image
                         src={avatarImg}
                         alt="3D Stylized Avatar of Nitish Mohan Kudave"
@@ -247,7 +248,7 @@ export default function Hero() {
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -6 }}
-                            className="absolute top-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-white/95 text-[#101318] text-xs shadow-lg border border-black/10"
+                            className="absolute top-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-white/95 text-[#0f172a] text-xs shadow-lg border border-blue-200/70"
                           >
                             <span className="font-semibold text-[#2563eb]">Nitish: </span>
                             {greetingMessages[waveIndex]}
@@ -266,7 +267,7 @@ export default function Hero() {
                       <button
                         type="button"
                         onClick={triggerWave}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--surface-muted)] hover:bg-[var(--accent)] hover:text-white text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent-soft)] hover:bg-[var(--accent)] hover:text-white text-[var(--accent)] border border-[var(--accent-border)] transition-colors cursor-pointer"
                       >
                         <Hand size={13} /> Say Hi
                       </button>
@@ -280,11 +281,14 @@ export default function Hero() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
                   transition={{ duration: 0.25 }}
-                  className="studio-card rounded-2xl p-2.5 bg-[var(--surface)]"
+                  className="studio-card rounded-2xl p-2.5"
                 >
-                  <div className="relative h-[380px] rounded-xl bg-[#0e1118] overflow-hidden cursor-grab active:cursor-grabbing">
+                  <div
+                    className="relative h-[380px] rounded-xl overflow-hidden cursor-grab active:cursor-grabbing"
+                    style={{ background: "var(--stage-bg)" }}
+                  >
                     <InteractiveScene />
-                    <div className="pointer-events-none absolute bottom-3 inset-x-3 flex items-center justify-between text-[11px] font-mono text-slate-300">
+                    <div className="pointer-events-none absolute bottom-3 inset-x-3 flex items-center justify-between text-[11px] font-mono text-[var(--text-secondary)]">
                       <span>Interactive 3D Sculpture</span>
                       <span>Drag to rotate</span>
                     </div>

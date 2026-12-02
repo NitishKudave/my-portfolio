@@ -96,7 +96,7 @@ export default function About() {
       />
 
       <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left: Clean Narrative + Perspective Switcher */}
+        {/* Left: Narrative + Perspective Switcher */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -123,7 +123,7 @@ export default function About() {
                       {active && (
                         <motion.span
                           layoutId="aboutBioTab"
-                          className="absolute inset-0 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-sm"
+                          className="absolute inset-0 rounded-md bg-[var(--modal-bg)] border border-[var(--border-subtle)] shadow-sm"
                           transition={{ type: "spring", stiffness: 380, damping: 32 }}
                         />
                       )}
@@ -177,7 +177,7 @@ export default function About() {
           </SpotlightCard>
         </motion.div>
 
-        {/* Right: 3D Workstation Artwork */}
+        {/* Right: Bright Pastel 3D Workstation Artwork */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -186,16 +186,19 @@ export default function About() {
           className="lg:col-span-5"
         >
           <SpotlightCard className="p-2.5 h-full">
-            <div className="relative h-full min-h-[260px] rounded-xl overflow-hidden bg-[#121116] group">
+            <div
+              className="relative h-full min-h-[260px] rounded-xl overflow-hidden group"
+              style={{ background: "var(--stage-bg)" }}
+            >
               <Image
                 src={studioImg}
                 alt="3D Isometric Developer Workstation"
                 placeholder="blur"
                 className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
-              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/35 to-transparent flex items-end justify-between">
+              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-slate-900/75 via-slate-900/25 to-transparent flex items-end justify-between">
                 <div>
-                  <p className="text-[11px] font-mono uppercase tracking-wider text-slate-300">
+                  <p className="text-[11px] font-mono uppercase tracking-wider text-blue-200">
                     Workstation
                   </p>
                   <p className="text-sm font-semibold text-white">Full-Stack &amp; Cloud Environment</p>
@@ -205,7 +208,7 @@ export default function About() {
           </SpotlightCard>
         </motion.div>
 
-        {/* Bottom: Clean Grounded Metrics Strip */}
+        {/* Bottom: Clean Metrics Strip */}
         <div className="lg:col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((stat, i) => (
             <motion.div

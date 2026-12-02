@@ -8,48 +8,50 @@
 
 :root,
 [data-theme="light"] {
-  --bg: #f8f9fb;
-  --bg-elevated: #ffffff;
-  --surface: #ffffff;
-  --surface-muted: #f1f3f6;
-  --border-subtle: #e4e7ec;
-  --border-strong: #cbd2dd;
-  --text-primary: #101318;
-  --text-secondary: #475467;
-  --text-muted: #667085;
+  --bg: #f6f8fc;
+  --bg-elevated: rgba(255, 255, 255, 0.72);
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-muted: rgba(241, 245, 252, 0.85);
+  --border-subtle: rgba(148, 163, 184, 0.24);
+  --border-strong: rgba(59, 130, 246, 0.35);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.08);
-  --accent-border: rgba(37, 99, 235, 0.24);
+  --accent-soft: rgba(37, 99, 235, 0.09);
+  --accent-border: rgba(37, 99, 235, 0.25);
   --status-green: #16a34a;
-  --grid-line: rgba(16, 19, 24, 0.035);
-  --nav-glass: rgba(248, 249, 251, 0.86);
+  --grid-line: rgba(15, 23, 42, 0.03);
+  --nav-glass: rgba(255, 255, 255, 0.78);
   --modal-bg: #ffffff;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -6px rgba(16, 24, 40, 0.06);
-  --shadow-card-hover: 0 4px 12px rgba(16, 24, 40, 0.06), 0 18px 38px -10px rgba(16, 24, 40, 0.1);
+  --stage-bg: linear-gradient(135deg, #e7f0ff 0%, #f3ecff 52%, #fff3e6 100%);
+  --shadow-card: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 28px -8px rgba(59, 130, 246, 0.08);
+  --shadow-card-hover: 0 6px 16px rgba(15, 23, 42, 0.05), 0 20px 40px -12px rgba(59, 130, 246, 0.14);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #090a0c;
-  --bg-elevated: #111317;
-  --surface: #12141a;
-  --surface-muted: #181b23;
-  --border-subtle: #232732;
-  --border-strong: #343a49;
-  --text-primary: #f4f5f7;
-  --text-secondary: #a1a7b3;
-  --text-muted: #717886;
+  --bg: #0b0e14;
+  --bg-elevated: rgba(17, 21, 30, 0.78);
+  --surface: rgba(18, 22, 32, 0.8);
+  --surface-muted: rgba(26, 32, 46, 0.85);
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(96, 165, 250, 0.35);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
   --accent: #3b82f6;
   --accent-hover: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, 0.12);
-  --accent-border: rgba(59, 130, 246, 0.3);
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-border: rgba(59, 130, 246, 0.32);
   --status-green: #22c55e;
-  --grid-line: rgba(255, 255, 255, 0.03);
-  --nav-glass: rgba(15, 17, 22, 0.85);
-  --modal-bg: #12141a;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -8px rgba(0, 0, 0, 0.45);
-  --shadow-card-hover: 0 6px 16px rgba(0, 0, 0, 0.4), 0 20px 42px -12px rgba(0, 0, 0, 0.6);
+  --grid-line: rgba(255, 255, 255, 0.025);
+  --nav-glass: rgba(15, 19, 28, 0.82);
+  --modal-bg: #121620;
+  --stage-bg: linear-gradient(135deg, #161d2e 0%, #1c1a2e 55%, #19242c 100%);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.25), 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: 0 8px 18px rgba(0, 0, 0, 0.35), 0 20px 42px -12px rgba(37, 99, 235, 0.18);
   color-scheme: dark;
 }
 
@@ -66,11 +68,33 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* Soft Multi-Tone Pastel Background Washes */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(620px circle at 10% 14%, rgba(147, 197, 253, 0.34), transparent 62%),
+    radial-gradient(580px circle at 88% 16%, rgba(221, 214, 254, 0.35), transparent 62%),
+    radial-gradient(540px circle at 82% 58%, rgba(254, 215, 170, 0.28), transparent 60%),
+    radial-gradient(600px circle at 16% 68%, rgba(167, 243, 208, 0.26), transparent 60%),
+    radial-gradient(560px circle at 52% 94%, rgba(251, 207, 232, 0.22), transparent 62%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme="dark"] body::before {
+  background:
+    radial-gradient(620px circle at 12% 16%, rgba(37, 99, 235, 0.15), transparent 62%),
+    radial-gradient(580px circle at 88% 18%, rgba(139, 92, 246, 0.14), transparent 62%),
+    radial-gradient(540px circle at 80% 62%, rgba(20, 184, 166, 0.1), transparent 60%),
+    radial-gradient(580px circle at 18% 72%, rgba(56, 189, 248, 0.1), transparent 60%);
+}
+
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
 }
 
-/* Crisp Subtle Architectural Grid */
 .bg-grid-pattern {
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
@@ -85,11 +109,11 @@ nextjs-portal {
   display: none !important;
 }
 
-/* ── Editorial Surfaces ── */
+/* ── Frosted Soft Surfaces ── */
 @utility glass {
   background: var(--nav-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
 }
@@ -97,6 +121,8 @@ nextjs-portal {
 .studio-card {
   position: relative;
   background: var(--surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
   transition: border-color 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, background-color 0.25s ease;
@@ -107,7 +133,7 @@ nextjs-portal {
   box-shadow: var(--shadow-card-hover);
 }
 
-/* ── Clean Interactive Buttons ── */
+/* ── Buttons ── */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -123,14 +149,14 @@ nextjs-portal {
 }
 
 [data-theme="dark"] .btn-primary {
-  color: #090a0c;
-  background: #f4f5f7;
+  color: #0b0e14;
+  background: #f1f5f9;
 }
 
 .btn-primary:hover {
   transform: translateY(-1px);
   opacity: 0.92;
-  box-shadow: 0 8px 20px -6px rgba(16, 19, 24, 0.35);
+  box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.3);
 }
 
 .btn-accent {
@@ -150,7 +176,7 @@ nextjs-portal {
 .btn-accent:hover {
   background: var(--accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 8px 22px -6px rgba(37, 99, 235, 0.4);
+  box-shadow: 0 8px 22px -6px rgba(37, 99, 235, 0.38);
 }
 
 .btn-secondary {
@@ -164,6 +190,7 @@ nextjs-portal {
   font-size: 0.875rem;
   color: var(--text-primary);
   background: var(--surface);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
   transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
@@ -190,9 +217,9 @@ nextjs-portal {
   animation-play-state: paused;
 }
 
-/* ── Clean Form Inputs ── */
+/* ── Form Inputs ── */
 .field-input {
-  background: var(--bg);
+  background: var(--surface-muted);
   border: 1px solid var(--border-subtle);
   border-radius: 0.75rem;
   padding: 0.8rem 1rem;
