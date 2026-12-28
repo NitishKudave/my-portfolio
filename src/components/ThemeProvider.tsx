@@ -4,8 +4,8 @@ import { useEffect, useSyncExternalStore } from "react";
 
 export type ThemeMode = "light" | "dark";
 
-const STORAGE_KEY = "nmk-portfolio-theme-v2";
-const THEME_EVENT = "nmk-theme-change";
+const STORAGE_KEY = "nmk-atelier-theme-v3";
+const THEME_EVENT = "nmk-atelier-theme-change";
 
 function getSnapshot(): ThemeMode {
   if (typeof window === "undefined") return "light";
@@ -40,7 +40,7 @@ export function useTheme() {
   return { theme, toggleTheme };
 }
 
-/** Syncs data-theme attribute on <html> with persisted user preference. */
+/** Syncs data-theme attribute on <html> with persisted Atelier/Nocturne preference. */
 export default function ThemeSync() {
   const { theme } = useTheme();
 

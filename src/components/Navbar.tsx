@@ -2,34 +2,59 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { Menu, X, Command, ArrowDownToLine, Sun, Moon } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
+import { PROFILE } from "@/data/portfolio";
+
+const emptySubscribe = () => () => {};
 
 const navItems = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Experience", href: "#experience" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" },
+  { code: "01", label: "Practice", href: "#about" },
+  { code: "02", label: "Work", href: "#projects" },
+  { code: "03", label: "History", href: "#experience" },
+  { code: "04", label: "Stack", href: "#skills" },
+  { code: "05", label: "Contact", href: "#contact" },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [istClock, setIstClock] = useState("");
   const { theme, toggleTheme } = useTheme();
+
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  useEffect(() => {
+    const updateClock = () => {
+      setIstClock(
+        new Intl.DateTimeFormat("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(new Date())
+      );
+    };
+    updateClock();
+    const timer = setInterval(updateClock, 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 32);
-
-      const sections = navItems.map((item) => item.href.slice(1));
+      setScrolled(window.scrollY > 24);
+      const ids = navItems.map((item) => item.href.slice(1));
       let current = "";
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.getBoundingClientRect().top <= 220) {
-          current = sections[i];
+      for (let i = ids.length - 1; i >= 0; i--) {
+        const el = document.getElementById(ids[i]);
+        if (el && el.getBoundingClientRect().top <= 200) {
+          current = ids[i];
           break;
         }
       }
@@ -47,133 +72,165 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-3 pointer-events-none">
-        <nav
-          className={`pointer-events-auto mx-auto transition-all duration-300 flex items-center justify-between ${
-            scrolled
-              ? "max-w-5xl glass rounded-2xl px-4 py-2.5"
-              : "max-w-6xl bg-transparent px-2 py-2.5"
-          }`}
-        >
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="w-8 h-8 rounded-lg bg-[var(--text-primary)] text-[var(--bg)] flex items-center justify-center font-mono text-xs font-bold transition-transform group-hover:scale-105">
-              NK
-            </span>
-            <span className="text-base font-bold tracking-tight text-[var(--text-primary)] font-display">
-              Nitish Kudave
-            </span>
-          </Link>
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-200 ${
+          scrolled
+            ? "border-[var(--rule)] bg-[var(--nav-bg)] backdrop-blur-md"
+            : "border-[var(--rule)] bg-[var(--bg)]/80 backdrop-blur-sm"
+        }`}
+      >
+        <nav className="max-w-[1320px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+          {/* Left: Monogram + Pune Telemetry */}
+          <div className="flex items-center gap-4 min-w-0">
+            <Link href="/" className="inline-flex items-center gap-2 group shrink-0">
+              <span className="font-mono text-xs font-semibold px-2 py-1 border border-[var(--rule-strong)] text-[var(--ink)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)] transition-colors">
+                {PROFILE.monogram}®
+              </span>
+              <span className="hidden sm:inline font-display font-bold text-sm tracking-tight text-[var(--ink)]">
+                {PROFILE.shortName}
+              </span>
+            </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1 text-sm font-medium">
+            <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[var(--rule)] font-mono text-[11px] text-[var(--ink-subtle)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--live)] animate-pulse" />
+              <span>
+                PUNE, IN{isClient && istClock ? ` · ${istClock} IST` : ""}
+              </span>
+            </div>
+          </div>
+
+          {/* Center: Dual-line Roll Index Links */}
+          <div className="hidden md:flex items-center gap-6">
             {navItems.map((item) => {
               const isActive = activeSection === item.href.slice(1);
               return (
                 <Link
-                  key={item.label}
+                  key={item.code}
                   href={item.href}
-                  className={`relative px-3.5 py-1.5 rounded-lg transition-colors duration-150 ${
-                    isActive
-                      ? "text-[var(--text-primary)] font-semibold"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
+                  className="inline-flex items-baseline gap-1.5 py-1 text-xs font-mono uppercase tracking-wider group"
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeNavPill"
-                      className="absolute inset-0 bg-[var(--surface-muted)] rounded-lg border border-[var(--border-subtle)]"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    />
-                  )}
-                  <span className="relative z-10">{item.label}</span>
+                  <span
+                    className={`text-[10px] ${
+                      isActive ? "text-[var(--accent)] font-semibold" : "text-[var(--ink-subtle)]"
+                    }`}
+                  >
+                    {item.code}
+                  </span>
+                  <span className="roll-link h-[1.25em]">
+                    <span className="roll-link-inner flex flex-col">
+                      <span
+                        className={
+                          isActive
+                            ? "text-[var(--accent)] font-semibold"
+                            : "text-[var(--ink)]"
+                        }
+                      >
+                        {item.label}
+                      </span>
+                      <span className="font-editorial text-[1.08em] text-[var(--accent)] normal-case tracking-normal">
+                        {item.label}
+                      </span>
+                    </span>
+                  </span>
                 </Link>
               );
             })}
           </div>
 
-          {/* Right Actions */}
-          <div className="flex items-center gap-2">
+          {/* Right: Theme + Palette + CV */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-8 px-2.5 border border-[var(--rule)] hover:border-[var(--rule-strong)] text-xs font-mono text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
               aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-              title={`Switch to ${theme === "light" ? "Dark" : "Light"} mode`}
+              title={`Switch to ${theme === "light" ? "Nocturne Dark" : "Atelier Light"}`}
             >
-              {theme === "light" ? <Moon size={15} /> : <Sun size={15} />}
+              {theme === "light" ? <Moon size={13} /> : <Sun size={13} />}
+              <span className="hidden sm:inline">
+                {theme === "light" ? "Nocturne" : "Atelier"}
+              </span>
             </button>
 
             <button
               type="button"
               onClick={openCommandPalette}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1 h-8 px-2.5 border border-[var(--rule)] hover:border-[var(--rule-strong)] text-[11px] font-mono text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
               title="Quick Navigation (Ctrl+K)"
             >
-              <Command size={12} />
-              <span>Ctrl K</span>
+              <Command size={11} />
+              <span>K</span>
             </button>
 
             <a
-              href="/cv.pdf"
+              href={PROFILE.cvPath}
               download
-              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors"
+              className="hidden md:inline-flex items-center gap-1.5 h-8 px-3 bg-[var(--ink)] text-[var(--bg)] hover:bg-[var(--accent)] hover:text-white text-[11px] font-mono uppercase tracking-wider font-medium transition-colors"
             >
-              <ArrowDownToLine size={13} />
-              Resume
+              <ArrowDownToLine size={12} />
+              <span>CV</span>
             </a>
 
             <button
               type="button"
-              className="md:hidden text-[var(--text-primary)] p-2 rounded-lg bg-[var(--surface)] border border-[var(--border-subtle)] cursor-pointer"
+              className="md:hidden h-8 w-8 flex items-center justify-center border border-[var(--rule)] text-[var(--ink)] cursor-pointer"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
             >
-              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+              {mobileOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
           </div>
         </nav>
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Menu Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 glass flex flex-col items-center justify-center gap-6 md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-40 bg-[var(--bg)] pt-24 px-6 pb-8 flex flex-col justify-between md:hidden"
           >
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="text-2xl font-display font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+            <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+              {navItems.map((item) => (
+                <Link
+                  key={item.code}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="py-5 flex items-baseline justify-between group"
+                >
+                  <span className="font-display text-3xl font-bold tracking-tight text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+                    {item.label}
+                  </span>
+                  <span className="font-mono text-xs text-[var(--ink-subtle)]">
+                    /{item.code}
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            <div className="flex flex-col gap-3 pt-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openCommandPalette();
+                }}
+                className="atelier-btn-outline w-full"
               >
-                {item.label}
-              </Link>
-            ))}
-
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                openCommandPalette();
-              }}
-              className="btn-secondary text-sm"
-            >
-              <Command size={14} /> Quick Menu
-            </button>
-
-            <a
-              href="/cv.pdf"
-              download
-              className="btn-accent"
-              onClick={() => setMobileOpen(false)}
-            >
-              <ArrowDownToLine size={15} /> Download Resume
-            </a>
+                <Command size={13} /> Open Index (Ctrl+K)
+              </button>
+              <a
+                href={PROFILE.cvPath}
+                download
+                onClick={() => setMobileOpen(false)}
+                className="atelier-btn-solid w-full"
+              >
+                <ArrowDownToLine size={13} /> Download Resume
+              </a>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,229 +1,149 @@
 "use client";
 
-import Image from "next/image";
-import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useRef, useEffect, useState } from "react";
-import { Copy, Check } from "lucide-react";
-import studioImg from "@/assets/studio-3d.jpg";
-import SectionHeader from "@/components/SectionHeader";
-import SpotlightCard from "@/components/SpotlightCard";
-
-function AnimatedCounter({ target, suffix = "" }: { target: number; suffix?: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true });
-
-  useEffect(() => {
-    if (!isInView) return;
-    let rafId = 0;
-    const duration = 1400;
-    const startTime = performance.now();
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.round(eased * target));
-      if (progress < 1) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isInView, target]);
-
-  return (
-    <span ref={ref}>
-      {count}
-      {suffix}
-    </span>
-  );
-}
-
-const bioTabs = [
-  {
-    id: "story",
-    label: "Overview",
-    paragraphs: [
-      "I'm a Full Stack Developer based in Pune with over 3 years of experience building production web applications, backend APIs, and cross-platform mobile apps.",
-      "My daily stack pairs Python & Django REST Framework on the backend with TypeScript, React, Next.js, and Flutter on the client — backed by PostgreSQL, Docker, and AWS.",
-    ],
-  },
-  {
-    id: "recruiter",
-    label: "For Hiring Teams",
-    paragraphs: [
-      "Currently Web Developer at Raygain Technologies, following 2+ years as a Python Developer at Globe Minds Technologies building Django platforms for 1,000+ users.",
-      "Experienced owning full delivery lifecycles from database schema design and role-based access control (RBAC) to frontend performance and CI/CD deployment.",
-    ],
-  },
-  {
-    id: "architecture",
-    label: "How I Build",
-    paragraphs: [
-      "I prioritize clean API contracts, strict authentication (OAuth 2.0, RBAC, CSRF/input hardening), and predictable state management over unnecessary complexity.",
-      "Whether shipping a B2B agricultural export catalog, a healthcare coordination portal, or an AWS Bedrock smart-home assistant, reliability comes first.",
-    ],
-  },
-] as const;
-
-const stats = [
-  { value: 3, suffix: "+", label: "Years Experience" },
-  { value: 12, suffix: "+", label: "Public & Prod Repos" },
-  { value: 1000, suffix: "+", label: "Active App Users" },
-  { value: 99, suffix: "%", label: "API Reliability" },
-];
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Copy, Check, ArrowUpRight } from "lucide-react";
+import { PRACTICE_LENSES, PROFILE, STATS } from "@/data/portfolio";
 
 export default function About() {
-  const [activeBio, setActiveBio] = useState<(typeof bioTabs)[number]["id"]>("story");
+  const [activeLens, setActiveLens] = useState<(typeof PRACTICE_LENSES)[number]["id"]>("overview");
   const [copied, setCopied] = useState(false);
 
-  const currentBio = bioTabs.find((t) => t.id === activeBio) ?? bioTabs[0];
+  const lens = PRACTICE_LENSES.find((item) => item.id === activeLens) ?? PRACTICE_LENSES[0];
 
   const copyEmail = () => {
-    navigator.clipboard?.writeText("nitishkudave111@gmail.com");
+    navigator.clipboard?.writeText(PROFILE.email);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), 1800);
   };
 
   return (
-    <section id="about" className="py-24 w-full max-w-6xl mx-auto px-6 relative z-10">
-      <SectionHeader
-        index="01"
-        label="About"
-        title="Engineering with Clarity & Reliability"
-        subtitle="Full-stack development focused on clean architecture, secure backends, and responsive interfaces."
-      />
+    <section id="about" className="w-full border-b border-[var(--rule)]">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-20 sm:py-24">
+        {/* Section Rail Label */}
+        <div className="flex items-center justify-between pb-6 mb-10 border-b border-[var(--rule)] font-mono text-xs uppercase tracking-widest text-[var(--ink-subtle)]">
+          <span>
+            <span className="text-[var(--accent)] font-semibold mr-2">01</span> Practice &amp; Ethos
+          </span>
+          <span className="hidden sm:inline">Engineering Monograph</span>
+        </div>
 
-      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left: Narrative + Perspective Switcher */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45 }}
-          className="lg:col-span-7"
-        >
-          <SpotlightCard className="p-7 sm:p-8 h-full flex flex-col justify-between">
+        {/* Broadsheet Two-Column Layout */}
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-0 border-b border-[var(--rule)] pb-14">
+          {/* Left Rail: Oversized Serif Pull-Quote + Perspective Switcher */}
+          <div className="lg:col-span-5 lg:pr-10 lg:border-r lg:border-[var(--rule)] flex flex-col justify-between gap-8">
+            <blockquote className="font-editorial text-3xl sm:text-[2.35rem] leading-[1.16] text-[var(--ink)]">
+              &ldquo;Software rarely breaks inside a single function&mdash;it breaks at the seams
+              between database integrity, API contracts, and user clarity.&rdquo;
+            </blockquote>
+
             <div>
-              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-muted)] border border-[var(--border-subtle)] mb-6">
-                {bioTabs.map((tab) => {
-                  const active = tab.id === activeBio;
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)] mb-3">
+                Reader Lens
+              </p>
+              <div className="flex flex-wrap gap-5 border-b border-[var(--rule)]">
+                {PRACTICE_LENSES.map((item) => {
+                  const active = item.id === activeLens;
                   return (
                     <button
-                      key={tab.id}
+                      key={item.id}
                       type="button"
-                      onClick={() => setActiveBio(tab.id)}
-                      className={`relative px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                      onClick={() => setActiveLens(item.id)}
+                      className={`relative pb-3 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                         active
-                          ? "text-[var(--text-primary)] font-semibold"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          ? "text-[var(--accent)] font-semibold"
+                          : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                       }`}
                     >
+                      {item.label}
                       {active && (
                         <motion.span
-                          layoutId="aboutBioTab"
-                          className="absolute inset-0 rounded-md bg-[var(--modal-bg)] border border-[var(--border-subtle)] shadow-sm"
+                          layoutId="practiceLensUnderline"
+                          className="absolute left-0 right-0 -bottom-px h-[2px] bg-[var(--accent)]"
                           transition={{ type: "spring", stiffness: 380, damping: 32 }}
                         />
                       )}
-                      <span className="relative z-10">{tab.label}</span>
                     </button>
                   );
                 })}
               </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentBio.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className="space-y-4 min-h-[140px]"
-                >
-                  <p className="text-[var(--text-primary)] leading-relaxed text-base sm:text-[1.04rem]">
-                    {currentBio.paragraphs[0]}
-                  </p>
-                  <p className="text-[var(--text-secondary)] leading-relaxed text-sm sm:text-[0.95rem]">
-                    {currentBio.paragraphs[1]}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
             </div>
+          </div>
 
-            <div className="mt-7 pt-5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
-              <span className="text-xs font-mono text-[var(--text-muted)]">
-                nitishkudave111@gmail.com
-              </span>
+          {/* Right Column: Editorial Copy + Quick Links */}
+          <div className="lg:col-span-7 lg:pl-12 flex flex-col justify-between gap-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={lens.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22 }}
+                className="space-y-5"
+              >
+                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] leading-snug">
+                  {lens.headline}
+                </h2>
+                <p className="text-base text-[var(--ink-muted)] leading-relaxed">
+                  {lens.paragraphs[0]}
+                </p>
+                <p className="text-base text-[var(--ink-muted)] leading-relaxed">
+                  {lens.paragraphs[1]}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="pt-6 border-t border-[var(--rule)] flex flex-wrap items-center justify-between gap-4">
               <button
                 type="button"
                 onClick={copyEmail}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-muted)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 font-mono text-xs text-[var(--ink)] hover:text-[var(--accent)] transition-colors cursor-pointer"
               >
-                {copied ? (
-                  <>
-                    <Check size={13} className="text-[var(--status-green)]" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={13} className="text-[var(--text-muted)]" />
-                    <span>Copy Email</span>
-                  </>
-                )}
+                {copied ? <Check size={14} className="text-[var(--live)]" /> : <Copy size={14} />}
+                <span>{copied ? "Copied to clipboard" : PROFILE.email}</span>
               </button>
-            </div>
-          </SpotlightCard>
-        </motion.div>
 
-        {/* Right: Bright Pastel 3D Workstation Artwork */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45, delay: 0.08 }}
-          className="lg:col-span-5"
-        >
-          <SpotlightCard className="p-2.5 h-full">
-            <div
-              className="relative h-full min-h-[260px] rounded-xl overflow-hidden group"
-              style={{ background: "var(--stage-bg)" }}
-            >
-              <Image
-                src={studioImg}
-                alt="3D Isometric Developer Workstation"
-                placeholder="blur"
-                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-slate-900/75 via-slate-900/25 to-transparent flex items-end justify-between">
-                <div>
-                  <p className="text-[11px] font-mono uppercase tracking-wider text-blue-200">
-                    Workstation
-                  </p>
-                  <p className="text-sm font-semibold text-white">Full-Stack &amp; Cloud Environment</p>
-                </div>
+              <div className="flex items-center gap-5 font-mono text-xs">
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight size={13} />
+                </a>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight size={13} />
+                </a>
               </div>
             </div>
-          </SpotlightCard>
-        </motion.div>
+          </div>
+        </div>
 
-        {/* Bottom: Clean Metrics Strip */}
-        <div className="lg:col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map((stat, i) => (
+        {/* Flush 4-Cell Editorial Metrics Ledger */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 border-l border-[var(--rule)]">
+          {STATS.map((stat, i) => (
             <motion.div
               key={stat.label}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0.92, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, delay: i * 0.06 }}
+              transition={{ duration: 0.35, delay: i * 0.04 }}
+              className="p-6 sm:p-8 border-r border-b border-[var(--rule)]"
             >
-              <SpotlightCard className="p-5 sm:p-6">
-                <div className="text-3xl sm:text-4xl font-bold font-display text-[var(--text-primary)] tracking-tight">
-                  <AnimatedCounter target={stat.value} suffix={stat.suffix} />
-                </div>
-                <p className="text-xs font-mono text-[var(--text-muted)] mt-1">{stat.label}</p>
-              </SpotlightCard>
+              <div className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--ink)] tabular-nums">
+                {stat.figure}
+              </div>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-subtle)] mt-2">
+                {stat.label}
+              </p>
             </motion.div>
           ))}
         </div>

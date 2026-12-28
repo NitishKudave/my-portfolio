@@ -1,416 +1,306 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowUpRight,
-  ExternalLink,
-  X,
-  Lock,
-  Layers,
-} from "lucide-react";
-import SectionHeader from "@/components/SectionHeader";
-import SpotlightCard from "@/components/SpotlightCard";
+import { ArrowUpRight, ExternalLink, Lock, Plus, Minus } from "lucide-react";
+import { PROJECTS, type ProjectCategory, type ProjectSpec } from "@/data/portfolio";
 import { GithubIcon } from "@/components/SocialIcons";
+import ProjectSchematicSvg from "@/components/ProjectSchematicSvg";
 
-type ProjectFilter = "All" | "Live Web Apps" | "AI & Cloud" | "Mobile & Research";
+type FilterOption = "All" | ProjectCategory;
 
-interface ProjectItem {
-  id: string;
-  number: string;
-  title: string;
-  subtitle: string;
-  filter: Exclude<ProjectFilter, "All">;
-  tech: string[];
-  desc: string;
-  architecture: string[];
-  github?: string;
-  live?: string;
-}
-
-const filters: ProjectFilter[] = ["All", "Live Web Apps", "AI & Cloud", "Mobile & Research"];
-
-const projects: ProjectItem[] = [
+const filterOptions: { id: FilterOption; count: number }[] = [
+  { id: "All", count: PROJECTS.length },
   {
-    id: "orbinex",
-    number: "01",
-    title: "OrbinexGlobal Travel Platform",
-    subtitle: "Luxury Multi-Modal Booking Suite",
-    filter: "Live Web Apps",
-    tech: ["TypeScript", "Next.js", "Tailwind CSS", "Vercel"],
-    desc: "Full-featured travel booking platform covering flights, hotels, buses, curated holidays, Umrah packages, visa assistance, and concierge requests.",
-    architecture: [
-      "Multi-vertical booking flows in Next.js App Router and TypeScript",
-      "Modular search, itinerary & concierge workflow components",
-      "Edge-cached production deployment on Vercel",
-    ],
-    github: "https://github.com/NitishKudave/orbinex-global-travel",
-    live: "https://orbinex-global-travel.vercel.app",
+    id: "Web Systems",
+    count: PROJECTS.filter((p) => p.category === "Web Systems").length,
   },
   {
-    id: "oneasha",
-    number: "02",
-    title: "OneASHA Healthcare Platform",
-    subtitle: "Unified Portal for ASHA Workers",
-    filter: "Live Web Apps",
-    tech: ["TypeScript", "Next.js", "React", "Vercel"],
-    desc: "Unified healthcare coordination platform designed to streamline patient tracking, field health workflows, and community care reporting for ASHA workers.",
-    architecture: [
-      "Role-tailored field workflow interface optimized for mobile & tablet",
-      "Structured patient status check-in and maternal health views",
-      "Clean, accessible typography deployed on Vercel",
-    ],
-    github: "https://github.com/NitishKudave/oneasha",
-    live: "https://oneasha.vercel.app",
+    id: "AI & Cloud",
+    count: PROJECTS.filter((p) => p.category === "AI & Cloud").length,
   },
   {
-    id: "ring-concierge",
-    number: "03",
-    title: "Ring Concierge AI",
-    subtitle: "Amazon Developer Hackathon 2026",
-    filter: "AI & Cloud",
-    tech: ["AWS Bedrock", "Alexa+", "Ring API", "Cloud AI"],
-    desc: "Autonomous Smart Home Ambient Gatekeeper bridging Ring doorbells, Alexa+, and AWS Bedrock reasoning to screen visitors and automate doorway responses.",
-    architecture: [
-      "Event-driven doorway triage pipeline backed by AWS Bedrock models",
-      "Alexa+ conversational voice handoff and home policy rules",
-      "Low-latency smart-home visitor verification architecture",
-    ],
-    github: "https://github.com/NitishKudave/ring-concierge-ai",
-  },
-  {
-    id: "indian-export",
-    number: "04",
-    title: "Indian Export B2B Platform",
-    subtitle: "Next.js + Django Agricultural Trade",
-    filter: "Live Web Apps",
-    tech: ["Next.js", "Django", "TypeScript", "Admin Panel"],
-    desc: "B2B agricultural export platform for OrbinexGlobal pairing a Next.js catalog storefront with a Django backend and dedicated admin console.",
-    architecture: [
-      "Decoupled Next.js B2B frontend backed by Django REST APIs",
-      "Custom admin panel for export catalog & buyer inquiry management",
-      "Product specifications & trade compliance presentation",
-    ],
-    github: "https://github.com/NitishKudave/indian-export-b2b",
-    live: "https://indian-export-b2b.vercel.app",
-  },
-  {
-    id: "rajnify",
-    number: "05",
-    title: "RajNify Music Streaming App",
-    subtitle: "Cross-Platform Flutter Audio Client",
-    filter: "Mobile & Research",
-    tech: ["Flutter", "Firebase", "REST APIs"],
-    desc: "Cross-platform music streaming app featuring background audio playback, offline storage caching, and real-time track search.",
-    architecture: [
-      "Background audio service with lock-screen media controls",
-      "Offline playlist caching and instant track search",
-      "Firebase user sync with reactive Flutter state management",
-    ],
-    github: "https://github.com/NitishKudave/RajNify-App",
-  },
-  {
-    id: "icmr-nitvar",
-    number: "06",
-    title: "ICMR NITVAR Institutional Website",
-    subtitle: "Hardened CMS & Research Portal",
-    filter: "Mobile & Research",
-    tech: ["Django", "PostgreSQL", "Bootstrap"],
-    desc: "Institutional web platform with a custom CMS, role-based access control (RBAC), and a dynamic administrative workflow dashboard.",
-    architecture: [
-      "Multi-role RBAC permission layer for research & editorial staff",
-      "Normalized PostgreSQL schema with audit-ready Django admin",
-      "CSRF protection, input sanitization, and hardened authentication",
-    ],
-  },
-  {
-    id: "amr-study",
-    number: "07",
-    title: "AMR Study Portal",
-    subtitle: "Realtime Research & Telemetry Portal",
-    filter: "AI & Cloud",
-    tech: ["React.js", "Firebase", "Firestore", "Cloud Functions"],
-    desc: "Interactive portal for Antimicrobial Resistance research with OAuth 2.0 authentication, real-time Firestore synchronization, and Google Cloud Functions.",
-    architecture: [
-      "OAuth 2.0 federated sign-in and granular researcher access rules",
-      "Real-time Firestore listeners for multi-site study updates",
-      "Serverless Cloud Functions for data validation and triggers",
-    ],
-  },
-  {
-    id: "iat-platform",
-    number: "08",
-    title: "IAT Platform",
-    subtitle: "Millisecond-Precision Assessment Engine",
-    filter: "Mobile & Research",
-    tech: ["Django", "PostgreSQL", "Render"],
-    desc: "Psychology research platform engineered with secure authentication, millisecond-accurate reaction timing capture, and 99.9% uptime backend APIs.",
-    architecture: [
-      "Sub-millisecond client stimulus timing synced to Django REST endpoints",
-      "Transactional PostgreSQL storage for trial telemetry integrity",
-      "Production deployment on Render with automated health monitoring",
-    ],
+    id: "Mobile & Research",
+    count: PROJECTS.filter((p) => p.category === "Mobile & Research").length,
   },
 ];
 
 export default function Projects() {
-  const [activeFilter, setActiveFilter] = useState<ProjectFilter>("All");
-  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [activeFilter, setActiveFilter] = useState<FilterOption>("All");
+  const [expandedId, setExpandedId] = useState<string | null>(PROJECTS[0].id);
+  const [hoveredProject, setHoveredProject] = useState<ProjectSpec | null>(null);
 
-  const visibleProjects =
-    activeFilter === "All" ? projects : projects.filter((p) => p.filter === activeFilter);
+  useEffect(() => {
+    const onSelectProject = (e: Event) => {
+      const detail = (e as CustomEvent<{ id?: string }>).detail;
+      if (detail?.id) {
+        setActiveFilter("All");
+        setExpandedId(detail.id);
+      }
+    };
+    window.addEventListener("select-portfolio-project", onSelectProject);
+    return () => window.removeEventListener("select-portfolio-project", onSelectProject);
+  }, []);
+
+  const visible =
+    activeFilter === "All"
+      ? PROJECTS
+      : PROJECTS.filter((project) => project.category === activeFilter);
 
   return (
-    <section id="projects" className="py-24 w-full max-w-6xl mx-auto px-6 relative z-10">
-      <SectionHeader
-        index="04"
-        label="Selected Work"
-        title="Projects & Live Deployments"
-        subtitle="Public repositories from GitHub and production systems built for web, mobile, and cloud."
-      />
+    <section id="projects" className="relative w-full border-b border-[var(--rule)]">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-20 sm:py-24">
+        {/* Header & Discipline Filter */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[var(--rule)]">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-[var(--ink-subtle)] mb-3">
+              <span className="text-[var(--accent)] font-semibold mr-2">02</span> Selected Work
+            </p>
+            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--ink)]">
+              Systems &amp; Live <span className="font-editorial font-normal text-[var(--accent)]">Deployments</span>
+            </h2>
+          </div>
 
-      {/* Category Filter */}
-      <div className="flex flex-wrap items-center gap-2 mb-10">
-        {filters.map((filter) => {
-          const active = activeFilter === filter;
-          return (
-            <button
-              key={filter}
-              type="button"
-              onClick={() => setActiveFilter(filter)}
-              className={`relative px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                active
-                  ? "text-white font-semibold"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface)] border border-[var(--border-subtle)]"
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="projectFilterPill"
-                  className="absolute inset-0 rounded-lg bg-[var(--accent)]"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                />
-              )}
-              <span className="relative z-10">{filter}</span>
-            </button>
-          );
-        })}
-      </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {filterOptions.map((option) => {
+              const active = activeFilter === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setActiveFilter(option.id)}
+                  className={`px-3 py-1.5 border text-xs font-mono transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)]"
+                      : "bg-transparent text-[var(--ink-muted)] border-[var(--rule)] hover:border-[var(--rule-strong)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <span>{option.id}</span>
+                  <sup className={`ml-1 text-[9px] ${active ? "opacity-80" : "text-[var(--accent)]"}`}>
+                    {String(option.count).padStart(2, "0")}
+                  </sup>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-      {/* Clean Grid */}
-      <motion.div layout className="grid md:grid-cols-2 gap-5">
-        <AnimatePresence mode="popLayout">
-          {visibleProjects.map((project, i) => (
-            <motion.div
-              key={project.id}
-              layout
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.3, delay: i * 0.03 }}
-            >
-              <SpotlightCard
-                onClick={() => setActiveProject(project)}
-                className="p-6 h-full cursor-pointer group flex flex-col justify-between"
+        {/* Interactive Ledger + Floating Hover Blueprint (lg+) */}
+        <div className="relative">
+          {/* Desktop Floating Preview Window */}
+          <AnimatePresence>
+            {hoveredProject && hoveredProject.id !== expandedId && (
+              <motion.div
+                key={hoveredProject.id}
+                initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                transition={{ duration: 0.18 }}
+                className="pointer-events-none hidden xl:block fixed bottom-8 right-8 z-30 w-[340px] shadow-2xl"
               >
-                <div>
-                  {/* Clean Meta Bar */}
-                  <div className="flex items-center justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-xs font-mono text-[var(--text-muted)]">
-                        {project.number}
-                      </span>
-                      <span className="text-[var(--border-strong)]">/</span>
-                      <span className="text-xs font-mono text-[var(--accent)]">
-                        {project.filter}
-                      </span>
-                      {project.live && (
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--status-green)]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-green)]" />
-                          Live
-                        </span>
-                      )}
+                <ProjectSchematicSvg project={hoveredProject} compact />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Column Labels */}
+          <div className="hidden md:grid grid-cols-12 gap-4 py-3 border-b border-[var(--rule)] font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)]">
+            <div className="col-span-1">No.</div>
+            <div className="col-span-5">Project &amp; Scope</div>
+            <div className="col-span-3">Primary Stack</div>
+            <div className="col-span-2">Status</div>
+            <div className="col-span-1 text-right">Spec</div>
+          </div>
+
+          {/* Interactive Rows */}
+          <div className="divide-y divide-[var(--rule)] border-b border-[var(--rule)]">
+            {visible.map((project) => {
+              const isOpen = expandedId === project.id;
+              return (
+                <div
+                  key={project.id}
+                  onMouseEnter={() => setHoveredProject(project)}
+                  onMouseLeave={() => setHoveredProject((curr) => (curr?.id === project.id ? null : curr))}
+                  className={`transition-colors ${
+                    isOpen ? "bg-[var(--surface)]" : "hover:bg-[var(--surface-hover)]/65"
+                  }`}
+                >
+                  {/* Summary Row Header */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isOpen}
+                    onClick={() => setExpandedId(isOpen ? null : project.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setExpandedId(isOpen ? null : project.id);
+                      }
+                    }}
+                    className="grid grid-cols-12 gap-3 md:gap-4 items-center py-5 sm:py-6 px-2 sm:px-3 cursor-pointer group"
+                  >
+                    <div className="col-span-2 md:col-span-1 font-mono text-xs text-[var(--ink-subtle)] tabular-nums">
+                      /{project.number}
                     </div>
 
-                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                      {project.github ? (
-                        <a
-                          href={project.github}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface-muted)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors"
-                          aria-label={`${project.title} GitHub`}
-                          title="GitHub Repository"
-                        >
-                          <GithubIcon size={15} />
-                        </a>
-                      ) : (
-                        <span
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-mono text-[var(--text-muted)] bg-[var(--surface-muted)] border border-[var(--border-subtle)]"
-                          title="Private / Institutional Production Codebase"
-                        >
-                          <Lock size={10} /> Private
-                        </span>
-                      )}
+                    <div className="col-span-8 md:col-span-5 min-w-0">
+                      <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--ink)] group-hover:text-[var(--accent)] group-hover:translate-x-1.5 transition-all truncate">
+                        {project.title}
+                      </h3>
+                      <p className="font-mono text-[11px] text-[var(--ink-subtle)] mt-0.5 truncate">
+                        {project.subtitle} · {project.year}
+                      </p>
+                    </div>
 
-                      {project.live && (
+                    <div className="hidden md:flex col-span-3 flex-wrap gap-1.5">
+                      {project.tech.slice(0, 3).map((t) => (
+                        <span
+                          key={t}
+                          className="font-mono text-[11px] px-2 py-0.5 border border-[var(--rule)] text-[var(--ink-muted)]"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div
+                      className="hidden md:flex col-span-2 items-center gap-2 font-mono text-[11px]"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {project.live ? (
                         <a
                           href={project.live}
                           target="_blank"
                           rel="noreferrer"
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white bg-[var(--accent-soft)] border border-[var(--accent-border)] transition-colors"
-                          aria-label={`${project.title} Live Site`}
-                          title="Visit Live Site"
+                          className="inline-flex items-center gap-1.5 text-[var(--live)] hover:underline"
                         >
-                          <ExternalLink size={14} />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--live)]" />
+                          <span>LIVE</span>
+                          <ArrowUpRight size={12} />
                         </a>
+                      ) : project.github ? (
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-[var(--ink-muted)] hover:text-[var(--accent)]"
+                        >
+                          <GithubIcon size={12} />
+                          <span>REPO</span>
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[var(--ink-subtle)]">
+                          <Lock size={11} />
+                          <span>PRIVATE</span>
+                        </span>
                       )}
+                    </div>
+
+                    <div className="col-span-2 md:col-span-1 flex justify-end">
+                      <span
+                        className={`w-7 h-7 border flex items-center justify-center transition-colors ${
+                          isOpen
+                            ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-soft)]"
+                            : "border-[var(--rule)] text-[var(--ink-muted)] group-hover:border-[var(--rule-strong)] group-hover:text-[var(--ink)]"
+                        }`}
+                      >
+                        {isOpen ? <Minus size={13} /> : <Plus size={13} />}
+                      </span>
                     </div>
                   </div>
 
-                  {/* Title & Subtitle */}
-                  <h3 className="text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors flex items-center gap-1.5">
-                    <span>{project.title}</span>
-                    <ArrowUpRight
-                      size={16}
-                      className="opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
-                    />
-                  </h3>
-                  <p className="text-xs font-mono text-[var(--text-muted)] mt-1 mb-3">
-                    {project.subtitle}
-                  </p>
-
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-5">
-                    {project.desc}
-                  </p>
-                </div>
-
-                {/* Stack Tags */}
-                <div className="flex items-center justify-between gap-3 flex-wrap pt-4 border-t border-[var(--border-subtle)]">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.tech.map((t) => (
-                      <span
-                        key={t}
-                        className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-[var(--surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                  {/* Expanded Inline Case-Study Architecture Panel */}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
                       >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="text-xs font-medium text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">
-                    Details →
-                  </span>
+                        <div className="px-3 sm:px-5 pb-7 pt-2 border-t border-[var(--rule)] grid lg:grid-cols-12 gap-8 items-start">
+                          <div className="lg:col-span-7 space-y-5 pt-2">
+                            <p className="text-sm sm:text-base text-[var(--ink)] leading-relaxed">
+                              {project.summary}
+                            </p>
+
+                            <div>
+                              <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)] mb-2.5">
+                                Architectural Decisions
+                              </p>
+                              <ul className="space-y-2">
+                                {project.architecture.map((point) => (
+                                  <li
+                                    key={point}
+                                    className="text-sm text-[var(--ink-muted)] flex items-start gap-2.5"
+                                  >
+                                    <span className="font-mono text-[var(--accent)] mt-0.5">—</span>
+                                    <span>{point}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[var(--rule)]">
+                              <div className="flex flex-wrap gap-1.5">
+                                {project.tech.map((t) => (
+                                  <span
+                                    key={t}
+                                    className="font-mono text-[11px] px-2.5 py-1 bg-[var(--bg)] border border-[var(--rule)] text-[var(--ink-muted)]"
+                                  >
+                                    {t}
+                                  </span>
+                                ))}
+                              </div>
+
+                              <div className="flex items-center gap-2.5">
+                                {project.github && (
+                                  <a
+                                    href={project.github}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="atelier-btn-outline py-2 px-3.5 text-[11px]"
+                                  >
+                                    <GithubIcon size={13} />
+                                    <span>Source</span>
+                                  </a>
+                                )}
+                                {project.live ? (
+                                  <a
+                                    href={project.live}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="atelier-btn-solid py-2 px-3.5 text-[11px]"
+                                  >
+                                    <ExternalLink size={13} />
+                                    <span>Visit Live</span>
+                                  </a>
+                                ) : !project.github ? (
+                                  <a
+                                    href="#contact"
+                                    className="atelier-btn-outline py-2 px-3.5 text-[11px]"
+                                  >
+                                    <span>Request Architecture Walkthrough</span>
+                                  </a>
+                                ) : null}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="lg:col-span-5 pt-2">
+                            <ProjectSchematicSvg project={project} />
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
-              </SpotlightCard>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
-
-      {/* Case Study Modal */}
-      <AnimatePresence>
-        {activeProject && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-sm flex items-center justify-center p-4"
-            onClick={() => setActiveProject(null)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 8 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl rounded-2xl border border-[var(--border-subtle)] p-6 sm:p-8 shadow-2xl"
-              style={{ background: "var(--modal-bg)" }}
-            >
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <div>
-                  <span className="text-xs font-mono text-[var(--accent)]">
-                    {activeProject.number} / {activeProject.subtitle}
-                  </span>
-                  <h3 className="text-2xl font-bold text-[var(--text-primary)] mt-1">
-                    {activeProject.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveProject(null)}
-                  className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-[var(--surface-muted)] cursor-pointer"
-                  aria-label="Close project modal"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <p className="text-[var(--text-secondary)] text-sm leading-relaxed">
-                {activeProject.desc}
-              </p>
-
-              <div className="mt-6">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] mb-3 flex items-center gap-2">
-                  <Layers size={13} className="text-[var(--accent)]" />
-                  Architecture Highlights
-                </h4>
-                <ul className="space-y-2">
-                  {activeProject.architecture.map((point) => (
-                    <li key={point} className="text-sm text-[var(--text-primary)] flex items-start gap-2.5">
-                      <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[var(--accent)]" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap gap-1.5">
-                  {activeProject.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="text-xs font-mono px-2.5 py-1 rounded-md bg-[var(--surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  {activeProject.github && (
-                    <a
-                      href={activeProject.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn-secondary text-xs py-2 px-3.5"
-                    >
-                      <GithubIcon size={14} /> GitHub
-                    </a>
-                  )}
-                  {activeProject.live ? (
-                    <a
-                      href={activeProject.live}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn-accent text-xs py-2 px-3.5"
-                    >
-                      <ExternalLink size={14} /> Live Site
-                    </a>
-                  ) : !activeProject.github ? (
-                    <a
-                      href="#contact"
-                      onClick={() => setActiveProject(null)}
-                      className="btn-primary text-xs py-2 px-3.5"
-                    >
-                      Request Walkthrough
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              );
+            })}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

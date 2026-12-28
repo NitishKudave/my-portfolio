@@ -2,12 +2,12 @@
 
 import { motion, useScroll, useSpring } from "framer-motion";
 
-/** Minimal top scroll progress line. */
+/** Razor-thin architectural reading progress indicator pinned at top edge. */
 export default function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 200,
-    damping: 32,
+    stiffness: 240,
+    damping: 36,
     restDelta: 0.001,
   });
 

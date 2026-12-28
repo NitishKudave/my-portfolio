@@ -2,176 +2,132 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Code2, Server, Cloud, Database } from "lucide-react";
-import SectionHeader from "@/components/SectionHeader";
-import SpotlightCard from "@/components/SpotlightCard";
+import { ArrowDownRight } from "lucide-react";
+import { CAPABILITIES, PROJECTS } from "@/data/portfolio";
 
-type CategoryKey = "All" | "Backend" | "Frontend & Mobile" | "Database" | "Cloud & DevOps";
-
-interface CapabilityItem {
-  name: string;
-  category: Exclude<CategoryKey, "All">;
-  focus: string;
-  detail: string;
-}
-
-const categories: CategoryKey[] = [
-  "All",
-  "Backend",
-  "Frontend & Mobile",
-  "Database",
-  "Cloud & DevOps",
-];
-
-const capabilities: CapabilityItem[] = [
-  {
-    name: "Python",
-    category: "Backend",
-    focus: "Core Backend & Scripting",
-    detail: "Production services, automation scripts, data pipelines, and secure web backends.",
-  },
-  {
-    name: "Django & DRF",
-    category: "Backend",
-    focus: "Web & REST APIs",
-    detail: "Custom RBAC, ORM optimization, institutional CMS platforms, and API security.",
-  },
-  {
-    name: "REST APIs & Auth",
-    category: "Backend",
-    focus: "Integration & Security",
-    detail: "OAuth 2.0, JWT sessions, rate limiting, and high-uptime endpoint architecture.",
-  },
-  {
-    name: "React.js & Next.js",
-    category: "Frontend & Mobile",
-    focus: "App Router & TypeScript",
-    detail: "Server Components, SEO-optimized SSR, responsive UI systems, and Framer Motion.",
-  },
-  {
-    name: "Flutter",
-    category: "Frontend & Mobile",
-    focus: "Cross-Platform Mobile",
-    detail: "Android & iOS apps with background audio services, offline caching, and state sync.",
-  },
-  {
-    name: "Tailwind CSS",
-    category: "Frontend & Mobile",
-    focus: "Design Systems",
-    detail: "Accessible, responsive component libraries with light/dark theme support.",
-  },
-  {
-    name: "PostgreSQL",
-    category: "Database",
-    focus: "Relational Data",
-    detail: "Normalized schemas, transactional integrity, indexing, and production backups.",
-  },
-  {
-    name: "MySQL & Firebase",
-    category: "Database",
-    focus: "SQL & Realtime Sync",
-    detail: "Firestore real-time listeners, Cloud Functions, and hybrid relational storage.",
-  },
-  {
-    name: "AWS & Bedrock",
-    category: "Cloud & DevOps",
-    focus: "Cloud & AI Infra",
-    detail: "EC2, S3, AWS Bedrock AI workflows, and scalable web service hosting.",
-  },
-  {
-    name: "Docker & CI/CD",
-    category: "Cloud & DevOps",
-    focus: "Deployment & Linux",
-    detail: "Containerized builds, GitHub Actions, Vercel, Render, and Linux server ops.",
-  },
-];
-
-const iconForCategory = (category: CapabilityItem["category"]) => {
-  switch (category) {
-    case "Backend":
-      return <Server size={16} />;
-    case "Frontend & Mobile":
-      return <Code2 size={16} />;
-    case "Database":
-      return <Database size={16} />;
-    case "Cloud & DevOps":
-      return <Cloud size={16} />;
-  }
-};
+const layerOrder = ["Backend", "Frontend & Mobile", "Data", "Cloud & Ops"] as const;
 
 export default function Skills() {
-  const [selected, setSelected] = useState<CategoryKey>("All");
+  const [selectedId, setSelectedId] = useState<string>(CAPABILITIES[1].id); // Default: Django & DRF
 
-  const visible =
-    selected === "All" ? capabilities : capabilities.filter((c) => c.category === selected);
+  const selectedCap = CAPABILITIES.find((c) => c.id === selectedId) ?? CAPABILITIES[0];
+  const linkedProjects = PROJECTS.filter((p) => selectedCap.projectIds.includes(p.id));
+
+  const inspectProject = (projectId: string) => {
+    window.dispatchEvent(
+      new CustomEvent("select-portfolio-project", { detail: { id: projectId } })
+    );
+    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <section id="skills" className="py-24 w-full max-w-6xl mx-auto px-6 relative z-10">
-      <SectionHeader
-        index="02"
-        label="Capabilities"
-        title="Technical Stack & Focus"
-        subtitle="Tools I use in production across backend engineering, interfaces, databases, and cloud delivery."
-      />
+    <section id="skills" className="w-full border-b border-[var(--rule)]">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-20 sm:py-24">
+        {/* Section Rail */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-12 border-b border-[var(--rule)]">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-[var(--ink-subtle)] mb-3">
+              <span className="text-[var(--accent)] font-semibold mr-2">04</span> Capabilities Matrix
+            </p>
+            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--ink)]">
+              Tools Proven in <span className="font-editorial font-normal text-[var(--accent)]">Production</span>
+            </h2>
+          </div>
 
-      {/* Category Filter */}
-      <div className="flex flex-wrap items-center gap-2 mb-10">
-        {categories.map((cat) => {
-          const active = selected === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelected(cat)}
-              className={`relative px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                active
-                  ? "text-white font-semibold"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface)] border border-[var(--border-subtle)]"
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="skillFilterPill"
-                  className="absolute inset-0 rounded-lg bg-[var(--accent)]"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                />
-              )}
-              <span className="relative z-10">{cat}</span>
-            </button>
-          );
-        })}
-      </div>
+          <p className="font-mono text-xs text-[var(--ink-subtle)]">
+            SELECT A LAYER TO TRACE SHIPPED SYSTEMS
+          </p>
+        </div>
 
-      {/* Capability Grid (no fake % progress bars) */}
-      <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <AnimatePresence mode="popLayout">
-          {visible.map((item, idx) => (
-            <motion.div
-              key={item.name}
-              layout
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.25, delay: idx * 0.02 }}
-            >
-              <SpotlightCard className="p-5 h-full">
-                <div className="flex items-center justify-between gap-3 mb-3">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 rounded-md">
-                    {iconForCategory(item.category)}
-                    {item.category}
-                  </span>
-                  <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                    {item.focus}
-                  </span>
+        {/* Cross-Referenced Architectural Grid */}
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          {/* Left 7 Cols: Layered Capability Index */}
+          <div className="lg:col-span-7 divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+            {layerOrder.map((layer) => {
+              const items = CAPABILITIES.filter((c) => c.layer === layer);
+              return (
+                <div key={layer} className="py-5 grid sm:grid-cols-12 gap-4 items-baseline">
+                  <div className="sm:col-span-4 font-mono text-[11px] uppercase tracking-widest text-[var(--ink-subtle)]">
+                    {layer}
+                  </div>
+                  <div className="sm:col-span-8 flex flex-wrap gap-2">
+                    {items.map((cap) => {
+                      const active = cap.id === selectedCap.id;
+                      return (
+                        <button
+                          key={cap.id}
+                          type="button"
+                          onClick={() => setSelectedId(cap.id)}
+                          onMouseEnter={() => setSelectedId(cap.id)}
+                          className={`px-3.5 py-2 border text-xs sm:text-sm font-display font-semibold transition-all cursor-pointer ${
+                            active
+                              ? "bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)]"
+                              : "bg-[var(--surface)] text-[var(--ink)] border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                          }`}
+                        >
+                          {cap.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Right 5 Cols: Production Evidence Ledger */}
+          <div className="lg:col-span-5 border border-[var(--rule)] bg-[var(--surface)] p-6 sm:p-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedCap.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+              >
+                <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[var(--rule)] font-mono text-[10px] uppercase tracking-widest">
+                  <span className="text-[var(--accent)] font-semibold">{selectedCap.layer}</span>
+                  <span className="text-[var(--ink-subtle)]">{selectedCap.focus}</span>
                 </div>
 
-                <h3 className="text-lg font-bold text-[var(--text-primary)] mb-1.5">{item.name}</h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{item.detail}</p>
-              </SpotlightCard>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] mb-3">
+                  {selectedCap.name}
+                </h3>
+                <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed mb-6">
+                  {selectedCap.detail}
+                </p>
+
+                <div className="pt-4 border-t border-[var(--rule)]">
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)] mb-3">
+                    Shipped Using This Stack ({linkedProjects.length})
+                  </p>
+                  <div className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
+                    {linkedProjects.map((proj) => (
+                      <button
+                        key={proj.id}
+                        type="button"
+                        onClick={() => inspectProject(proj.id)}
+                        className="w-full py-2.5 flex items-center justify-between gap-3 text-left group cursor-pointer"
+                      >
+                        <span className="text-sm font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+                          <span className="font-mono text-xs text-[var(--ink-subtle)] mr-2">
+                            {proj.number}
+                          </span>
+                          {proj.title}
+                        </span>
+                        <ArrowDownRight
+                          size={14}
+                          className="text-[var(--ink-subtle)] group-hover:text-[var(--accent)] shrink-0"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

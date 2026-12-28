@@ -18,6 +18,7 @@ import {
   Moon,
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
+import { PROFILE } from "@/data/portfolio";
 
 interface PaletteItem {
   id: string;
@@ -28,7 +29,7 @@ interface PaletteItem {
   action: () => void;
 }
 
-/** Raycast-style Ctrl+K / Cmd+K quick command palette. */
+/** Crisp keyboard quick-navigation index triggered via Ctrl+K / Cmd+K. */
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -66,50 +67,50 @@ export default function CommandPalette() {
     return [
       {
         id: "about",
-        label: "About & Workstation",
+        label: "01 · Practice & Ethos",
         group: "Navigate",
-        keywords: "bio stats overview workstation",
-        icon: <User size={16} className="text-[var(--accent)]" />,
+        keywords: "about bio stats overview ethos",
+        icon: <User size={15} className="text-[var(--accent)]" />,
         action: () => jump("about"),
       },
       {
-        id: "skills",
-        label: "Engineering Stack",
-        group: "Navigate",
-        keywords: "python django react nextjs flutter aws docker",
-        icon: <Cpu size={16} className="text-[var(--accent)]" />,
-        action: () => jump("skills"),
-      },
-      {
-        id: "experience",
-        label: "Work Experience",
-        group: "Navigate",
-        keywords: "work career raygain globe minds sagveek",
-        icon: <Briefcase size={16} className="text-[var(--accent)]" />,
-        action: () => jump("experience"),
-      },
-      {
         id: "projects",
-        label: "Selected Work & GitHub Projects",
+        label: "02 · Selected Work & Schematics",
         group: "Navigate",
-        keywords: "orbinex oneasha rajnify ring concierge icmr amr iat",
-        icon: <FolderGit2 size={16} className="text-[var(--accent)]" />,
+        keywords: "orbinex oneasha rajnify ring concierge icmr amr iat projects",
+        icon: <FolderGit2 size={15} className="text-[var(--accent)]" />,
         action: () => jump("projects"),
       },
       {
-        id: "contact",
-        label: "Contact & 3D Globe",
+        id: "experience",
+        label: "03 · Work History",
         group: "Navigate",
-        keywords: "hire message email phone pune globe",
-        icon: <Mail size={16} className="text-[var(--accent)]" />,
+        keywords: "experience career raygain globe minds sagveek",
+        icon: <Briefcase size={15} className="text-[var(--accent)]" />,
+        action: () => jump("experience"),
+      },
+      {
+        id: "skills",
+        label: "04 · Capabilities Matrix",
+        group: "Navigate",
+        keywords: "skills python django react nextjs flutter aws docker",
+        icon: <Cpu size={15} className="text-[var(--accent)]" />,
+        action: () => jump("skills"),
+      },
+      {
+        id: "contact",
+        label: "05 · Direct Dispatch",
+        group: "Navigate",
+        keywords: "contact hire message email phone pune",
+        icon: <Mail size={15} className="text-[var(--accent)]" />,
         action: () => jump("contact"),
       },
       {
         id: "theme",
-        label: theme === "light" ? "Switch to Dark Theme" : "Switch to Light Theme",
+        label: theme === "light" ? "Switch to Nocturne (Dark)" : "Switch to Atelier (Light)",
         group: "Actions",
-        keywords: "theme light dark mode sun moon",
-        icon: theme === "light" ? <Moon size={16} /> : <Sun size={16} />,
+        keywords: "theme light dark mode atelier nocturne",
+        icon: theme === "light" ? <Moon size={15} /> : <Sun size={15} />,
         action: () => {
           toggleTheme();
           setOpen(false);
@@ -117,12 +118,12 @@ export default function CommandPalette() {
       },
       {
         id: "copy-email",
-        label: copiedEmail ? "Copied nitishkudave111@gmail.com!" : "Copy Email Address",
+        label: copiedEmail ? `Copied ${PROFILE.email}` : "Copy Email Address",
         group: "Actions",
         keywords: "email gmail copy mail",
-        icon: copiedEmail ? <Check size={16} className="text-[var(--status-green)]" /> : <Copy size={16} />,
+        icon: copiedEmail ? <Check size={15} className="text-[var(--live)]" /> : <Copy size={15} />,
         action: () => {
-          navigator.clipboard?.writeText("nitishkudave111@gmail.com");
+          navigator.clipboard?.writeText(PROFILE.email);
           setCopiedEmail(true);
           setTimeout(() => setCopiedEmail(false), 1800);
         },
@@ -132,11 +133,11 @@ export default function CommandPalette() {
         label: "Download Resume (PDF)",
         group: "Actions",
         keywords: "cv resume pdf download",
-        icon: <ArrowDownToLine size={16} />,
+        icon: <ArrowDownToLine size={15} />,
         action: () => {
           setOpen(false);
           const a = document.createElement("a");
-          a.href = "/cv.pdf";
+          a.href = PROFILE.cvPath;
           a.download = "Nitish_Mohan_Kudave_CV.pdf";
           a.click();
         },
@@ -146,10 +147,10 @@ export default function CommandPalette() {
         label: "Open GitHub (@NitishKudave)",
         group: "Social",
         keywords: "git code repositories",
-        icon: <ExternalLink size={16} />,
+        icon: <ExternalLink size={15} />,
         action: () => {
           setOpen(false);
-          window.open("https://github.com/NitishKudave", "_blank", "noopener,noreferrer");
+          window.open(PROFILE.github, "_blank", "noopener,noreferrer");
         },
       },
       {
@@ -157,10 +158,10 @@ export default function CommandPalette() {
         label: "Open LinkedIn Profile",
         group: "Social",
         keywords: "linkedin network profile",
-        icon: <ExternalLink size={16} />,
+        icon: <ExternalLink size={15} />,
         action: () => {
           setOpen(false);
-          window.open("https://linkedin.com/in/nitish-kudave-674a7b113", "_blank", "noopener,noreferrer");
+          window.open(PROFILE.linkedin, "_blank", "noopener,noreferrer");
         },
       },
     ];
@@ -197,21 +198,21 @@ export default function CommandPalette() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-start justify-center pt-[14vh] px-4"
+          transition={{ duration: 0.14 }}
+          className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-xs flex items-start justify-center pt-[14vh] px-4"
           onClick={() => setOpen(false)}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: -10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -8 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
+            className="w-full max-w-lg border border-[var(--rule-strong)] shadow-2xl overflow-hidden"
             style={{ background: "var(--modal-bg)" }}
           >
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
-              <Search size={17} className="text-[var(--text-muted)] shrink-0" />
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--rule)]">
+              <Search size={16} className="text-[var(--ink-subtle)] shrink-0" />
               <input
                 type="text"
                 autoFocus
@@ -222,22 +223,22 @@ export default function CommandPalette() {
                 }}
                 onKeyDown={handleInputKeyDown}
                 placeholder="Jump to section, switch theme, or copy email..."
-                className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none"
+                className="w-full bg-transparent text-sm text-[var(--ink)] placeholder-[var(--ink-subtle)] outline-none font-mono"
               />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-md cursor-pointer"
-                aria-label="Close command palette"
+                className="p-1 text-[var(--ink-subtle)] hover:text-[var(--ink)] cursor-pointer"
+                aria-label="Close command index"
               >
-                <X size={16} />
+                <X size={15} />
               </button>
             </div>
 
-            <div className="max-h-80 overflow-y-auto p-2">
+            <div className="max-h-80 overflow-y-auto divide-y divide-[var(--rule)]">
               {filtered.length === 0 ? (
-                <p className="text-center text-sm text-[var(--text-muted)] py-8">
-                  No matching commands found.
+                <p className="text-center text-xs font-mono text-[var(--ink-subtle)] py-8">
+                  NO MATCHING INDEX ENTRIES
                 </p>
               ) : (
                 filtered.map((item, idx) => {
@@ -248,25 +249,27 @@ export default function CommandPalette() {
                       type="button"
                       onMouseEnter={() => setSelectedIndex(idx)}
                       onClick={item.action}
-                      className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm transition-colors cursor-pointer ${
+                      className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors cursor-pointer ${
                         active
-                          ? "bg-[var(--accent-soft)] text-[var(--text-primary)] font-medium"
-                          : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
+                          ? "bg-[var(--accent-soft)] text-[var(--ink)] font-medium"
+                          : "text-[var(--ink-muted)] hover:bg-[var(--surface-hover)]"
                       }`}
                     >
                       <span className="flex items-center gap-3">
                         {item.icon}
                         <span>{item.label}</span>
                       </span>
-                      <span className="text-[11px] font-mono text-[var(--text-muted)]">{item.group}</span>
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--ink-subtle)]">
+                        {item.group}
+                      </span>
                     </button>
                   );
                 })
               )}
             </div>
 
-            <div className="px-4 py-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] bg-[var(--surface-muted)]">
-              <span>↑↓ Navigate • ↵ Select</span>
+            <div className="px-4 py-2.5 border-t border-[var(--rule)] flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-[var(--ink-subtle)] bg-[var(--bg)]">
+              <span>↑↓ Navigate · ↵ Select</span>
               <span>ESC Close</span>
             </div>
           </motion.div>

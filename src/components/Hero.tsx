@@ -1,255 +1,150 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import Image from "next/image";
-import { useState, useEffect, useSyncExternalStore } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowDownToLine,
-  ArrowUpRight,
-  Mail,
-  Laptop,
-  UserCheck,
-  Power,
-} from "lucide-react";
-import avatarImg from "@/assets/avatar.jpg";
-import TypingAnimation from "@/components/TypingAnimation";
-import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
+import { useState, useCallback } from "react";
+import { motion } from "framer-motion";
+import { ArrowDownRight, ArrowDownToLine, Copy, Check } from "lucide-react";
+import BlueprintCanvas from "@/components/BlueprintCanvas";
+import { PROFILE } from "@/data/portfolio";
 
-const Macbook3DCanvas = dynamic(() => import("@/components/Macbook3DCanvas"), { ssr: false });
-
-const emptySubscribe = () => () => {};
+const dossierColumns = [
+  {
+    code: "01 / CURRENT ROLE",
+    primary: "Web Developer · Raygain Technologies",
+    secondary: "June 2023 — Present",
+  },
+  {
+    code: "02 / APPLICATION LAYER",
+    primary: "Python · Django DRF · Next.js · Flutter",
+    secondary: "TypeScript & React SSR",
+  },
+  {
+    code: "03 / SYSTEMS & CLOUD",
+    primary: "PostgreSQL · AWS Bedrock · Docker",
+    secondary: "RBAC, OAuth 2.0 & CI/CD",
+  },
+  {
+    code: "04 / DISPATCH STATUS",
+    primary: "Open to Senior Full-Stack Roles",
+    secondary: "Pune, India · Remote Ready",
+  },
+];
 
 export default function Hero() {
-  const [stageMode, setStageMode] = useState<"macbook" | "avatar">("macbook");
-  const [lidOpen, setLidOpen] = useState(true);
-  const isClient = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
-  const [istTime, setIstTime] = useState("");
+  const [coords, setCoords] = useState<{ x: number; y: number } | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    const updateClock = () => {
-      setIstTime(
-        new Intl.DateTimeFormat("en-IN", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: true,
-        }).format(new Date())
-      );
-    };
-    updateClock();
-    const id = setInterval(updateClock, 30000);
-    return () => clearInterval(id);
+  const handleCoords = useCallback((next: { x: number; y: number } | null) => {
+    setCoords(next);
   }, []);
 
+  const copyEmail = () => {
+    navigator.clipboard?.writeText(PROFILE.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <section className="relative z-10 w-full max-w-6xl mx-auto px-6 pt-28 md:pt-36 pb-16">
-      <div className="grid lg:grid-cols-12 gap-12 items-center">
-        {/* Left Column */}
-        <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="inline-flex items-center gap-2.5 text-xs font-mono text-[var(--text-secondary)] mb-5"
-          >
-            <span className="w-2 h-2 rounded-full bg-[var(--status-green)]" />
-            <span>
-              Available for opportunities • Pune, India
-              {isClient && istTime ? ` (${istTime} IST)` : ""}
+    <section className="relative w-full pt-16 overflow-hidden border-b border-[var(--rule)]">
+      {/* Subtle interactive crosshair drafting field */}
+      <BlueprintCanvas onPointerMoveCoord={handleCoords} />
+
+      <div className="relative z-10 max-w-[1320px] mx-auto px-5 sm:px-8 pt-10 sm:pt-14 md:pt-16 pb-10 sm:pb-14">
+        {/* Top Metadata Telemetry Rail */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 pb-6 border-b border-[var(--rule)] font-mono text-[11px] uppercase tracking-widest text-[var(--ink-subtle)]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-[var(--accent)] font-semibold whitespace-nowrap">FOLIO // 2026</span>
+            <span>·</span>
+            <span>FULL-STACK &amp; SYSTEMS ENGINEERING</span>
+          </div>
+
+          <div className="hidden md:flex items-center gap-4 tabular-nums">
+            <span>LAT 18.52°N · LON 73.85°E</span>
+            <span className="w-32 text-right text-[var(--ink-muted)]">
+              {coords ? `X:${String(coords.x).padStart(4, "0")} Y:${String(coords.y).padStart(4, "0")}` : "DRAFTING GRID"}
             </span>
-          </motion.div>
+          </div>
+        </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.08, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-[var(--text-primary)] leading-[1.08]"
-          >
-            Nitish Mohan Kudave
-          </motion.h1>
+        {/* Monumental Typographic Statement (No Avatars / No AI Toy Gadgets) */}
+        <div className="pt-8 sm:pt-12 pb-10 sm:pb-12">
+          <div className="overflow-hidden">
+            <motion.h1
+              initial={{ y: 24, opacity: 0.92 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="font-display font-bold tracking-[-0.04em] leading-[0.95] text-[clamp(2.45rem,7vw,5.85rem)] text-[var(--ink)]"
+            >
+              Nitish Mohan Kudave
+            </motion.h1>
+          </div>
+
+          <div className="overflow-hidden mt-2 sm:mt-3">
+            <motion.p
+              initial={{ y: 20, opacity: 0.92 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+              className="font-display font-semibold tracking-[-0.03em] leading-[1.04] text-[clamp(1.75rem,4.9vw,4.1rem)] text-[var(--ink-muted)]"
+            >
+              Architecting web platforms{" "}
+              <span className="font-editorial font-normal text-[var(--accent)] text-[1.12em]">
+                built to endure.
+              </span>
+            </motion.p>
+          </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0.92, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.16, duration: 0.5 }}
-            className="text-xl sm:text-2xl lg:text-[1.75rem] mt-3"
+            transition={{ duration: 0.45, delay: 0.12 }}
+            className="mt-7 sm:mt-9 grid lg:grid-cols-12 gap-7 items-end"
           >
-            <TypingAnimation />
-          </motion.div>
+            <p className="lg:col-span-7 text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-2xl">
+              Three years shipping secure, production-grade backends and responsive client
+              applications across{" "}
+              <span className="text-[var(--ink)] font-medium">Python, Django REST, Next.js</span>, and{" "}
+              <span className="text-[var(--ink)] font-medium">Flutter</span>—engineered cleanly for scale on{" "}
+              <span className="text-[var(--ink)] font-medium">AWS</span> and Vercel.
+            </p>
 
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.24, duration: 0.5 }}
-            className="mt-5 text-base sm:text-[1.05rem] text-[var(--text-secondary)] max-w-xl leading-relaxed"
-          >
-            I build secure, high-reliability web platforms and cross-platform mobile applications
-            with Python, Django, React.js, Next.js, and Flutter — deployed cleanly on AWS and Vercel.
-          </motion.p>
+            <div className="lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-3">
+              <a href="#projects" className="atelier-btn-solid">
+                <span>Selected Work</span>
+                <ArrowDownRight size={15} />
+              </a>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.32, duration: 0.5 }}
-            className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mt-8"
-          >
-            <a href="#projects" className="btn-primary">
-              View Selected Work <ArrowUpRight size={16} />
-            </a>
+              <a href={PROFILE.cvPath} download className="atelier-btn-outline">
+                <ArrowDownToLine size={14} />
+                <span>Resume</span>
+              </a>
 
-            <a href="/cv.pdf" download className="btn-secondary">
-              <ArrowDownToLine size={15} /> Download CV
-            </a>
-
-            <a
-              href="#contact"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors"
-            >
-              <Mail size={15} /> Contact
-            </a>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.45, duration: 0.5 }}
-            className="mt-10 pt-6 border-t border-[var(--border-subtle)] w-full max-w-lg flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs font-mono text-[var(--text-muted)]"
-          >
-            <a
-              href="https://github.com/NitishKudave"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 hover:text-[var(--text-primary)] transition-colors"
-            >
-              <GithubIcon size={14} />
-              <span>github.com/NitishKudave</span>
-            </a>
-            <a
-              href="https://linkedin.com/in/nitish-kudave-674a7b113"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 hover:text-[var(--accent)] transition-colors"
-            >
-              <LinkedinIcon size={14} />
-              <span>LinkedIn</span>
-            </a>
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="atelier-btn-outline cursor-pointer"
+                aria-label="Copy email address"
+              >
+                {copied ? <Check size={14} className="text-[var(--live)]" /> : <Copy size={14} />}
+                <span>{copied ? "Copied" : "Email"}</span>
+              </button>
+            </div>
           </motion.div>
         </div>
 
-        {/* Right Column: Executive 3D MacBook Pro M3 + 3D Avatar Switcher */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-6 flex flex-col items-center lg:items-end"
-        >
-          <div className="w-full max-w-[500px]">
-            {/* Clean Mode Bar */}
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                {stageMode === "macbook" ? "Interactive 3D Studio • Drag 360°" : "3D Developer Avatar"}
-              </span>
-
-              <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)]">
-                <button
-                  type="button"
-                  onClick={() => setStageMode("macbook")}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                    stageMode === "macbook"
-                      ? "bg-[var(--accent)] text-white"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <Laptop size={12} /> 3D MacBook
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStageMode("avatar")}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                    stageMode === "avatar"
-                      ? "bg-[var(--text-primary)] text-[var(--bg)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <UserCheck size={12} /> 3D Avatar
-                </button>
-              </div>
+        {/* Bottom Architectural Dossier Specification Ledger */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[var(--rule)] bg-[var(--surface)]/80">
+          {dossierColumns.map((col) => (
+            <div
+              key={col.code}
+              className="p-5 border-r border-b border-[var(--rule)] hover:bg-[var(--surface-hover)] transition-colors"
+            >
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--accent)] mb-2">
+                {col.code}
+              </p>
+              <p className="text-sm font-semibold text-[var(--ink)] leading-snug">{col.primary}</p>
+              <p className="font-mono text-[11px] text-[var(--ink-subtle)] mt-1">{col.secondary}</p>
             </div>
-
-            <div className="studio-card rounded-2xl p-2.5">
-              <AnimatePresence mode="wait">
-                {stageMode === "macbook" ? (
-                  <motion.div
-                    key="macbook-3d"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="relative h-[380px] sm:h-[400px] rounded-xl overflow-hidden cursor-grab active:cursor-grabbing"
-                    style={{ background: "var(--stage-bg)" }}
-                  >
-                    <Macbook3DCanvas isOpen={lidOpen} />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="avatar-card"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="relative h-[380px] sm:h-[400px] rounded-xl overflow-hidden"
-                    style={{ background: "var(--stage-bg)" }}
-                  >
-                    <Image
-                      src={avatarImg}
-                      alt="3D Developer Avatar of Nitish Mohan Kudave"
-                      placeholder="blur"
-                      priority
-                      className="w-full h-full object-contain"
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Card Footer with Avatar Chip & Lid Control */}
-              <div className="px-2 pt-3 pb-1 flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--border-subtle)] bg-blue-50 shrink-0">
-                    <Image
-                      src={avatarImg}
-                      alt="Nitish Kudave avatar"
-                      width={36}
-                      height={36}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[var(--text-primary)]">Nitish Kudave</p>
-                    <p className="text-[11px] text-[var(--text-muted)] font-mono">
-                      Full Stack Engineer • 3+ yrs
-                    </p>
-                  </div>
-                </div>
-
-                {stageMode === "macbook" && (
-                  <button
-                    type="button"
-                    onClick={() => setLidOpen((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-muted)] hover:bg-[var(--accent)] hover:text-white text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
-                  >
-                    <Power size={12} />
-                    <span>{lidOpen ? "Close Lid" : "Open Lid"}</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );

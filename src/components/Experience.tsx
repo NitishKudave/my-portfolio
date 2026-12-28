@@ -1,114 +1,86 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
-import { Calendar } from "lucide-react";
-import SectionHeader from "@/components/SectionHeader";
-import SpotlightCard from "@/components/SpotlightCard";
-
-const experiences = [
-  {
-    role: "Web Developer",
-    company: "Raygain Technologies",
-    date: "June 2023 – Present",
-    current: true,
-    desc: "Developing and deploying full-stack web and mobile products using Python/Django, React.js, Next.js, and Flutter, with automated CI/CD deployments on AWS and Render.",
-    highlights: ["Python / Django", "React.js", "Flutter", "AWS", "CI/CD"],
-  },
-  {
-    role: "Python Developer",
-    company: "Globe Minds Technologies",
-    date: "May 2021 – June 2023",
-    current: false,
-    desc: "Built and maintained multiple Django-based applications serving 1,000+ users. Implemented web security best practices, access controls, and data visualization views.",
-    highlights: ["Django", "1,000+ Users", "Security", "Data Visualization"],
-  },
-  {
-    role: "Python Developer Intern",
-    company: "Sagveek Technologies",
-    date: "May 2020 – April 2021",
-    current: false,
-    desc: "Completed 6 months of structured training followed by a 6-month internship building foundational backend services and web tooling in Python.",
-    highlights: ["Python", "Backend Engineering", "Training", "Web Dev"],
-  },
-];
+import { motion } from "framer-motion";
+import { EXPERIENCES } from "@/data/portfolio";
 
 export default function Experience() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 80%", "end 60%"],
-  });
-  const lineScale = useSpring(scrollYProgress, { stiffness: 160, damping: 28 });
-
   return (
-    <section id="experience" className="py-24 w-full max-w-6xl mx-auto px-6 relative z-10">
-      <SectionHeader
-        index="03"
-        label="Experience"
-        title="Work History"
-        subtitle="Three roles across full-stack product delivery, backend engineering, and cloud operations."
-      />
+    <section id="experience" className="w-full border-b border-[var(--rule)] bg-[var(--bg-alt)]/55">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-20 sm:py-24">
+        {/* Section Rail */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-2 border-b border-[var(--rule)]">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-[var(--ink-subtle)] mb-3">
+              <span className="text-[var(--accent)] font-semibold mr-2">03</span> Work History
+            </p>
+            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--ink)]">
+              Engineering <span className="font-editorial font-normal text-[var(--accent)]">Tenure</span>
+            </h2>
+          </div>
 
-      <div ref={containerRef} className="relative pl-6 sm:pl-9">
-        <div className="absolute left-2 sm:left-3 top-2 bottom-2 w-px bg-[var(--border-subtle)]" />
-        <motion.div
-          style={{ scaleY: lineScale }}
-          className="absolute left-2 sm:left-3 top-2 bottom-2 w-[2px] origin-top bg-[var(--accent)]"
-        />
+          <p className="font-mono text-xs text-[var(--ink-subtle)]">
+            2020 — PRESENT · FULL-STACK &amp; CLOUD DELIVERY
+          </p>
+        </div>
 
-        <div className="space-y-6">
-          {experiences.map((exp, i) => (
-            <motion.div
+        {/* Chronological Architectural Rows */}
+        <div className="divide-y divide-[var(--rule)]">
+          {EXPERIENCES.map((exp, i) => (
+            <motion.article
               key={exp.company}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0.92, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, delay: i * 0.08 }}
-              className="relative"
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.35, delay: i * 0.05 }}
+              className="py-10 sm:py-12 grid lg:grid-cols-12 gap-6 lg:gap-10 items-start"
             >
-              <div
-                className={`absolute -left-[21px] sm:-left-[29px] top-7 w-3 h-3 rounded-full border-2 bg-[var(--bg)] ${
-                  exp.current ? "border-[var(--status-green)]" : "border-[var(--accent)]"
-                }`}
-              />
-
-              <SpotlightCard className="p-6 sm:p-7">
-                <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-                  <div>
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-                        {exp.role}
-                      </h3>
-                      {exp.current && (
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-[var(--status-green)] border border-emerald-500/20">
-                          Current
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm font-semibold text-[var(--accent)] mt-0.5">{exp.company}</p>
-                  </div>
-
-                  <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)] text-xs font-mono bg-[var(--surface-muted)] border border-[var(--border-subtle)] px-3 py-1 rounded-md">
-                    <Calendar size={12} />
-                    {exp.date}
-                  </span>
+              {/* Left Rail: Period & Index */}
+              <div className="lg:col-span-4 space-y-2">
+                <div className="flex items-center gap-2.5 font-mono text-xs text-[var(--ink-subtle)]">
+                  <span className="text-[var(--accent)] font-semibold">/{exp.index}</span>
+                  <span>·</span>
+                  <span>{exp.period}</span>
                 </div>
 
-                <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-4">{exp.desc}</p>
+                <h3 className="font-display text-2xl sm:text-[1.7rem] font-bold tracking-tight text-[var(--ink)]">
+                  {exp.company}
+                </h3>
 
-                <div className="flex flex-wrap gap-2">
-                  {exp.highlights.map((tag) => (
+                <div className="flex items-center gap-2.5 flex-wrap pt-1">
+                  <span className="font-mono text-xs text-[var(--ink-muted)]">{exp.role}</span>
+                  {exp.current && (
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-[var(--live)]/40 text-[var(--live)]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--live)]" />
+                      Active
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Right Details: Narrative, Deliverables, Stack */}
+              <div className="lg:col-span-8 space-y-5">
+                <p className="text-base text-[var(--ink)] leading-relaxed">{exp.summary}</p>
+
+                <ul className="space-y-2 border-l border-[var(--rule-strong)] pl-4">
+                  {exp.deliverables.map((item) => (
+                    <li key={item} className="text-sm text-[var(--ink-muted)] leading-relaxed">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {exp.stack.map((tech) => (
                     <span
-                      key={tag}
-                      className="text-xs font-mono px-2.5 py-1 rounded-md bg-[var(--surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                      key={tech}
+                      className="font-mono text-[11px] px-2.5 py-1 bg-[var(--surface)] border border-[var(--rule)] text-[var(--ink-muted)]"
                     >
-                      {tag}
+                      {tech}
                     </span>
                   ))}
                 </div>
-              </SpotlightCard>
-            </motion.div>
+              </div>
+            </motion.article>
           ))}
         </div>
       </div>

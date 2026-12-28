@@ -1,24 +1,19 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send, CheckCircle, AlertCircle, Copy, Check } from "lucide-react";
-import SectionHeader from "@/components/SectionHeader";
-import SpotlightCard from "@/components/SpotlightCard";
-import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
-
-const ContactGlobe3D = dynamic(() => import("@/components/ContactGlobe3D"), { ssr: false });
+import { Send, CheckCircle, AlertCircle, Copy, Check, ArrowUpRight } from "lucide-react";
+import { PROFILE } from "@/data/portfolio";
 
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const copyValue = (key: string, value: string) => {
     navigator.clipboard?.writeText(value);
-    setCopiedField(key);
-    setTimeout(() => setCopiedField(null), 1800);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1800);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -51,202 +46,206 @@ export default function Contact() {
     }
   };
 
-  const contactInfo = [
-    {
-      key: "email",
-      icon: <Mail size={16} />,
-      label: "Email",
-      text: "nitishkudave111@gmail.com",
-      copyable: true,
-    },
-    {
-      key: "phone",
-      icon: <Phone size={16} />,
-      label: "Phone",
-      text: "+91 9970034911",
-      copyable: true,
-    },
-    {
-      key: "location",
-      icon: <MapPin size={16} />,
-      label: "Location",
-      text: "Pune, India (Remote & On-site)",
-      copyable: false,
-    },
-  ];
-
   return (
-    <section id="contact" className="py-24 w-full max-w-6xl mx-auto px-6 relative z-10">
-      <SectionHeader
-        index="05"
-        label="Contact"
-        title="Get In Touch"
-        subtitle="Open to full-stack engineering roles, freelance product builds, and technical collaborations."
-      />
+    <section id="contact" className="w-full border-b border-[var(--rule)]">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-20 sm:py-24">
+        <div className="flex items-center justify-between pb-6 mb-12 border-b border-[var(--rule)] font-mono text-xs uppercase tracking-widest text-[var(--ink-subtle)]">
+          <span>
+            <span className="text-[var(--accent)] font-semibold mr-2">05</span> Direct Dispatch
+          </span>
+          <span className="hidden sm:inline">Pune, India · Worldwide Remote</span>
+        </div>
 
-      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left: 3D Globe + Direct Details */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45 }}
-          className="lg:col-span-5"
-        >
-          <SpotlightCard className="p-6 h-full flex flex-col justify-between">
+        <div className="grid lg:grid-cols-12 gap-12 items-start">
+          {/* Left: Oversized Invitation + Direct Ledger */}
+          <motion.div
+            initial={{ opacity: 0.92, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.35 }}
+            className="lg:col-span-5 space-y-8"
+          >
             <div>
-              <ContactGlobe3D />
+              <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--ink)] leading-[1.05]">
+                Let&apos;s build something{" "}
+                <span className="font-editorial font-normal text-[var(--accent)]">resilient.</span>
+              </h2>
+              <p className="mt-4 text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed max-w-md">
+                Available for senior full-stack engineering roles, Django/Next.js system builds,
+                and product collaborations.
+              </p>
+            </div>
 
-              <div className="space-y-3 mt-5">
-                {contactInfo.map((item) => (
-                  <div
-                    key={item.key}
-                    className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--border-subtle)]"
+            <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+              <div className="py-4 flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)]">
+                    Electronic Mail
+                  </p>
+                  <p className="text-sm font-medium text-[var(--ink)] mt-0.5">{PROFILE.email}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyValue("email", PROFILE.email)}
+                  className="p-2 border border-[var(--rule)] hover:border-[var(--accent)] text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                  aria-label="Copy email address"
+                >
+                  {copiedKey === "email" ? (
+                    <Check size={14} className="text-[var(--live)]" />
+                  ) : (
+                    <Copy size={14} />
+                  )}
+                </button>
+              </div>
+
+              <div className="py-4 flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)]">
+                    Telephone
+                  </p>
+                  <p className="text-sm font-medium text-[var(--ink)] mt-0.5 font-mono">
+                    {PROFILE.phone}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyValue("phone", PROFILE.phone)}
+                  className="p-2 border border-[var(--rule)] hover:border-[var(--accent)] text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                  aria-label="Copy phone number"
+                >
+                  {copiedKey === "phone" ? (
+                    <Check size={14} className="text-[var(--live)]" />
+                  ) : (
+                    <Copy size={14} />
+                  )}
+                </button>
+              </div>
+
+              <div className="py-4 flex items-center justify-between gap-4">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)]">
+                  Networks
+                </span>
+                <div className="flex items-center gap-5 font-mono text-xs">
+                  <a
+                    href={PROFILE.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)] transition-colors"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--accent)]">
-                        {item.icon}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                          {item.label}
-                        </div>
-                        <div className="text-sm text-[var(--text-primary)] truncate">{item.text}</div>
-                      </div>
-                    </div>
-
-                    {item.copyable && (
-                      <button
-                        type="button"
-                        onClick={() => copyValue(item.key, item.text)}
-                        className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] transition-colors shrink-0 cursor-pointer"
-                        aria-label={`Copy ${item.label}`}
-                      >
-                        {copiedField === item.key ? (
-                          <Check size={14} className="text-[var(--status-green)]" />
-                        ) : (
-                          <Copy size={14} />
-                        )}
-                      </button>
-                    )}
-                  </div>
-                ))}
+                    <span>GitHub</span>
+                    <ArrowUpRight size={13} />
+                  </a>
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    <span>LinkedIn</span>
+                    <ArrowUpRight size={13} />
+                  </a>
+                </div>
               </div>
             </div>
+          </motion.div>
 
-            <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] flex items-center justify-between">
-              <span className="text-xs font-mono text-[var(--text-muted)]">Social Links</span>
-              <div className="flex gap-2">
-                <a
-                  href="https://linkedin.com/in/nitish-kudave-674a7b113"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-9 h-9 rounded-lg bg-[var(--surface-muted)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--border-strong)] transition-colors"
-                  aria-label="LinkedIn"
-                >
-                  <LinkedinIcon size={16} />
-                </a>
-                <a
-                  href="https://github.com/NitishKudave"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-9 h-9 rounded-lg bg-[var(--surface-muted)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
-                  aria-label="GitHub"
-                >
-                  <GithubIcon size={16} />
-                </a>
-              </div>
-            </div>
-          </SpotlightCard>
-        </motion.div>
-
-        {/* Right: Contact Form */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45, delay: 0.08 }}
-          className="lg:col-span-7"
-        >
-          <SpotlightCard className="p-6 sm:p-8 h-full">
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5 h-full">
-              <div>
-                <h3 className="text-xl font-bold text-[var(--text-primary)]">Send a Message</h3>
-                <p className="text-sm text-[var(--text-secondary)] mt-1">
-                  Share your project scope, role details, or timeline — I&apos;ll reply promptly.
-                </p>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="name" className="text-xs font-mono text-[var(--text-secondary)] uppercase tracking-wider">
-                    Name
+          {/* Right: Editorial Underlined Dispatch Form */}
+          <motion.div
+            initial={{ opacity: 0.92, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.35, delay: 0.05 }}
+            className="lg:col-span-7 border border-[var(--rule)] bg-[var(--surface)] p-6 sm:p-10"
+          >
+            <form onSubmit={handleSubmit} className="space-y-7">
+              <div className="grid sm:grid-cols-2 gap-7">
+                <div>
+                  <label
+                    htmlFor="name"
+                    className="block font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)] mb-1"
+                  >
+                    01 / Your Name
                   </label>
                   <input
                     type="text"
                     id="name"
                     name="name"
                     required
-                    className="field-input"
-                    placeholder="Your name"
+                    className="monograph-input"
+                    placeholder="Ada Lovelace"
                   />
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="email" className="text-xs font-mono text-[var(--text-secondary)] uppercase tracking-wider">
-                    Email
+
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)] mb-1"
+                  >
+                    02 / Email Address
                   </label>
                   <input
                     type="email"
                     id="email"
                     name="email"
                     required
-                    className="field-input"
-                    placeholder="you@domain.com"
+                    className="monograph-input"
+                    placeholder="you@company.com"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5 flex-grow">
-                <label htmlFor="message" className="text-xs font-mono text-[var(--text-secondary)] uppercase tracking-wider">
-                  Message
+              <div>
+                <label
+                  htmlFor="message"
+                  className="block font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)] mb-1"
+                >
+                  03 / Project Brief or Role Inquiry
                 </label>
                 <textarea
                   id="message"
                   name="message"
                   required
-                  rows={6}
-                  className="field-input resize-none flex-grow"
-                  placeholder="Tell me about your project or opportunity..."
+                  rows={5}
+                  className="monograph-input resize-none"
+                  placeholder="Share context, timeline, or engineering scope..."
                 />
               </div>
 
               {status === "error" && (
-                <div className="flex items-center gap-2 text-xs text-red-600 bg-red-500/10 border border-red-500/20 rounded-lg px-3.5 py-2.5">
-                  <AlertCircle size={15} />
-                  <span>Could not send right now. Please email nitishkudave111@gmail.com directly.</span>
+                <div className="flex items-center gap-2 text-xs font-mono text-[var(--accent)] border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-3">
+                  <AlertCircle size={14} />
+                  <span>Delivery error. Please email {PROFILE.email} directly.</span>
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="btn-accent justify-center disabled:opacity-60 cursor-pointer"
-              >
-                {isSubmitting ? (
-                  <>Sending Message...</>
-                ) : status === "success" ? (
-                  <>
-                    <CheckCircle size={16} /> Message Sent!
-                  </>
-                ) : (
-                  <>
-                    <Send size={15} /> Send Message
-                  </>
-                )}
-              </button>
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <span className="font-mono text-[11px] text-[var(--ink-subtle)]">
+                  Replies typically within 24 hours.
+                </span>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="atelier-btn-solid disabled:opacity-60 cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <span>Sending...</span>
+                  ) : status === "success" ? (
+                    <>
+                      <CheckCircle size={14} />
+                      <span>Dispatched</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send size={13} />
+                      <span>Send Dispatch</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </form>
-          </SpotlightCard>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );
