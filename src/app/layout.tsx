@@ -1,26 +1,15 @@
 import type { Metadata } from "next";
-import {
-  Bricolage_Grotesque,
-  Instrument_Serif,
-  Inter,
-  JetBrains_Mono,
-} from "next/font/google";
+import { Sora, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
 import CommandPalette from "@/components/CommandPalette";
 import ThemeSync from "@/components/ThemeProvider";
+import SpatialScene3D from "@/components/SpatialScene3D";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  weight: "400",
-  style: "italic",
+const sora = Sora({
+  variable: "--font-sora",
   subsets: ["latin"],
 });
 
@@ -35,9 +24,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Nitish Mohan Kudave — Full Stack Systems Engineer",
+  title: "Nitish Mohan Kudave — Full Stack Developer",
   description:
-    "Full Stack Developer in Pune specializing in Python, Django REST, React.js, Next.js, Flutter, and AWS. Architecting resilient web platforms and mobile products.",
+    "Full Stack Developer in Pune building web platforms, backend APIs, and cross-platform mobile apps with Python, Django, React, Next.js, Flutter, and AWS.",
   keywords: [
     "Nitish Mohan Kudave",
     "Full Stack Developer",
@@ -59,12 +48,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="light"
+      data-theme="dark"
       suppressHydrationWarning
-      className={`${bricolage.variable} ${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased scroll-smooth`}
+      className={`${sora.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col">
         <ThemeSync />
+        <SpatialScene3D />
         <ScrollProgress />
         <Navbar />
         <CommandPalette />

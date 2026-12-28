@@ -1,86 +1,109 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
+import { Calendar, MapPin } from "lucide-react";
 import { EXPERIENCES } from "@/data/portfolio";
+import TiltCard from "@/components/TiltCard";
 
 export default function Experience() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 80%", "end 55%"],
+  });
+  const scaleY = useSpring(scrollYProgress, { stiffness: 160, damping: 28 });
+
   return (
-    <section id="experience" className="w-full border-b border-[var(--rule)] bg-[var(--bg-alt)]/55">
-      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-20 sm:py-24">
-        {/* Section Rail */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-2 border-b border-[var(--rule)]">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-[var(--ink-subtle)] mb-3">
-              <span className="text-[var(--accent)] font-semibold mr-2">03</span> Work History
-            </p>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--ink)]">
-              Engineering <span className="font-editorial font-normal text-[var(--accent)]">Tenure</span>
-            </h2>
-          </div>
+    <section id="experience" className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+      <div className="mb-12 max-w-2xl">
+        <p className="text-xs font-mono uppercase tracking-[0.18em] text-[var(--accent)] mb-2">
+          Experience
+        </p>
+        <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text)]">
+          Work History
+        </h2>
+        <p className="mt-3 text-sm sm:text-base text-[var(--text-muted)]">
+          Three roles across full-stack web apps, Django backend platforms, and cloud deployment.
+        </p>
+      </div>
 
-          <p className="font-mono text-xs text-[var(--ink-subtle)]">
-            2020 — PRESENT · FULL-STACK &amp; CLOUD DELIVERY
-          </p>
-        </div>
+      <div ref={containerRef} className="relative pl-6 sm:pl-10">
+        <div className="absolute left-2 sm:left-3 top-3 bottom-3 w-px bg-[var(--border)]" />
+        <motion.div
+          style={{ scaleY }}
+          className="absolute left-2 sm:left-3 top-3 bottom-3 w-[2px] origin-top bg-[var(--accent)]"
+        />
 
-        {/* Chronological Architectural Rows */}
-        <div className="divide-y divide-[var(--rule)]">
-          {EXPERIENCES.map((exp, i) => (
-            <motion.article
+        <div className="space-y-6">
+          {EXPERIENCES.map((exp, idx) => (
+            <motion.div
               key={exp.company}
-              initial={{ opacity: 0.92, y: 12 }}
+              initial={{ opacity: 0.92, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.35, delay: i * 0.05 }}
-              className="py-10 sm:py-12 grid lg:grid-cols-12 gap-6 lg:gap-10 items-start"
+              transition={{ duration: 0.4, delay: idx * 0.06 }}
+              className="relative"
             >
-              {/* Left Rail: Period & Index */}
-              <div className="lg:col-span-4 space-y-2">
-                <div className="flex items-center gap-2.5 font-mono text-xs text-[var(--ink-subtle)]">
-                  <span className="text-[var(--accent)] font-semibold">/{exp.index}</span>
-                  <span>·</span>
-                  <span>{exp.period}</span>
-                </div>
+              <span
+                className={`absolute -left-[22px] sm:-left-[34px] top-8 w-3 h-3 rounded-full border-2 bg-[var(--bg)] ${
+                  exp.current ? "border-[var(--accent)]" : "border-[var(--border-strong)]"
+                }`}
+              />
 
-                <h3 className="font-display text-2xl sm:text-[1.7rem] font-bold tracking-tight text-[var(--ink)]">
-                  {exp.company}
-                </h3>
+              <TiltCard className="p-6 sm:p-8" maxTilt={3}>
+                <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
+                  <div>
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--text)]">
+                        {exp.role}
+                      </h3>
+                      {exp.current && (
+                        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)]">
+                          Current
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-semibold text-[var(--accent)] mt-1">{exp.company}</p>
+                  </div>
 
-                <div className="flex items-center gap-2.5 flex-wrap pt-1">
-                  <span className="font-mono text-xs text-[var(--ink-muted)]">{exp.role}</span>
-                  {exp.current && (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-[var(--live)]/40 text-[var(--live)]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--live)]" />
-                      Active
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[var(--text-subtle)]">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border)]">
+                      <Calendar size={12} />
+                      {exp.period}
                     </span>
-                  )}
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin size={12} />
+                      {exp.location}
+                    </span>
+                  </div>
                 </div>
-              </div>
 
-              {/* Right Details: Narrative, Deliverables, Stack */}
-              <div className="lg:col-span-8 space-y-5">
-                <p className="text-base text-[var(--ink)] leading-relaxed">{exp.summary}</p>
+                <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed mb-4">
+                  {exp.summary}
+                </p>
 
-                <ul className="space-y-2 border-l border-[var(--rule-strong)] pl-4">
-                  {exp.deliverables.map((item) => (
-                    <li key={item} className="text-sm text-[var(--ink-muted)] leading-relaxed">
-                      {item}
+                <ul className="space-y-2 mb-5">
+                  {exp.points.map((point) => (
+                    <li key={point} className="text-sm text-[var(--text)] flex items-start gap-2.5">
+                      <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[var(--accent)]" />
+                      <span>{point}</span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="flex flex-wrap gap-1.5 pt-1">
+                <div className="flex flex-wrap gap-2">
                   {exp.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="font-mono text-[11px] px-2.5 py-1 bg-[var(--surface)] border border-[var(--rule)] text-[var(--ink-muted)]"
+                      className="text-xs font-mono px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-muted)]"
                     >
                       {tech}
                     </span>
                   ))}
                 </div>
-              </div>
-            </motion.article>
+              </TiltCard>
+            </motion.div>
           ))}
         </div>
       </div>

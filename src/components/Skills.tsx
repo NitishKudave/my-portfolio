@@ -2,122 +2,115 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDownRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { CAPABILITIES, PROJECTS } from "@/data/portfolio";
+import TiltCard from "@/components/TiltCard";
 
-const layerOrder = ["Backend", "Frontend & Mobile", "Data", "Cloud & Ops"] as const;
+const groups = ["Backend", "Frontend & Mobile", "Databases", "Cloud & DevOps"] as const;
 
 export default function Skills() {
-  const [selectedId, setSelectedId] = useState<string>(CAPABILITIES[1].id); // Default: Django & DRF
+  const [selectedId, setSelectedId] = useState<string>(CAPABILITIES[1].id);
+  const selected = CAPABILITIES.find((c) => c.id === selectedId) ?? CAPABILITIES[0];
+  const linked = PROJECTS.filter((p) => selected.projectIds.includes(p.id));
 
-  const selectedCap = CAPABILITIES.find((c) => c.id === selectedId) ?? CAPABILITIES[0];
-  const linkedProjects = PROJECTS.filter((p) => selectedCap.projectIds.includes(p.id));
-
-  const inspectProject = (projectId: string) => {
-    window.dispatchEvent(
-      new CustomEvent("select-portfolio-project", { detail: { id: projectId } })
-    );
+  const openProject = (id: string) => {
+    window.dispatchEvent(new CustomEvent("open-project-detail", { detail: { id } }));
     document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <section id="skills" className="w-full border-b border-[var(--rule)]">
-      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-20 sm:py-24">
-        {/* Section Rail */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-12 border-b border-[var(--rule)]">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-[var(--ink-subtle)] mb-3">
-              <span className="text-[var(--accent)] font-semibold mr-2">04</span> Capabilities Matrix
-            </p>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--ink)]">
-              Tools Proven in <span className="font-editorial font-normal text-[var(--accent)]">Production</span>
-            </h2>
-          </div>
+    <section id="skills" className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+      <div className="mb-12 max-w-2xl">
+        <p className="text-xs font-mono uppercase tracking-[0.18em] text-[var(--accent)] mb-2">
+          Skills
+        </p>
+        <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text)]">
+          Technical Stack
+        </h2>
+        <p className="mt-3 text-sm sm:text-base text-[var(--text-muted)]">
+          Select any technology to see the projects where it is used in production.
+        </p>
+      </div>
 
-          <p className="font-mono text-xs text-[var(--ink-subtle)]">
-            SELECT A LAYER TO TRACE SHIPPED SYSTEMS
-          </p>
+      <div className="grid lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+          {groups.map((group) => {
+            const items = CAPABILITIES.filter((c) => c.group === group);
+            return (
+              <TiltCard key={group} className="p-5 h-full" maxTilt={3.5}>
+                <p className="text-xs font-mono uppercase tracking-wider text-[var(--text-subtle)] mb-3.5">
+                  {group}
+                </p>
+                <div className="flex flex-col gap-2">
+                  {items.map((item) => {
+                    const active = item.id === selected.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSelectedId(item.id)}
+                        onMouseEnter={() => setSelectedId(item.id)}
+                        className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[var(--accent)] border-[var(--accent)] text-[var(--on-accent)]"
+                            : "bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text)] hover:border-[var(--accent-border)]"
+                        }`}
+                      >
+                        {item.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </TiltCard>
+            );
+          })}
         </div>
 
-        {/* Cross-Referenced Architectural Grid */}
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Left 7 Cols: Layered Capability Index */}
-          <div className="lg:col-span-7 divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
-            {layerOrder.map((layer) => {
-              const items = CAPABILITIES.filter((c) => c.layer === layer);
-              return (
-                <div key={layer} className="py-5 grid sm:grid-cols-12 gap-4 items-baseline">
-                  <div className="sm:col-span-4 font-mono text-[11px] uppercase tracking-widest text-[var(--ink-subtle)]">
-                    {layer}
-                  </div>
-                  <div className="sm:col-span-8 flex flex-wrap gap-2">
-                    {items.map((cap) => {
-                      const active = cap.id === selectedCap.id;
-                      return (
-                        <button
-                          key={cap.id}
-                          type="button"
-                          onClick={() => setSelectedId(cap.id)}
-                          onMouseEnter={() => setSelectedId(cap.id)}
-                          className={`px-3.5 py-2 border text-xs sm:text-sm font-display font-semibold transition-all cursor-pointer ${
-                            active
-                              ? "bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)]"
-                              : "bg-[var(--surface)] text-[var(--ink)] border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                          }`}
-                        >
-                          {cap.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Right 5 Cols: Production Evidence Ledger */}
-          <div className="lg:col-span-5 border border-[var(--rule)] bg-[var(--surface)] p-6 sm:p-7">
+        <div className="lg:col-span-5">
+          <TiltCard className="p-6 sm:p-7" maxTilt={4}>
             <AnimatePresence mode="wait">
               <motion.div
-                key={selectedCap.id}
+                key={selected.id}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
               >
-                <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[var(--rule)] font-mono text-[10px] uppercase tracking-widest">
-                  <span className="text-[var(--accent)] font-semibold">{selectedCap.layer}</span>
-                  <span className="text-[var(--ink-subtle)]">{selectedCap.focus}</span>
+                <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-[var(--border)] text-xs font-mono">
+                  <span className="text-[var(--accent)]">{selected.group}</span>
+                  <span className="text-[var(--text-subtle)]">{selected.role}</span>
                 </div>
 
-                <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] mb-3">
-                  {selectedCap.name}
+                <h3 className="font-display text-2xl font-bold text-[var(--text)] mb-2">
+                  {selected.name}
                 </h3>
-                <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed mb-6">
-                  {selectedCap.detail}
+                <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-6">
+                  {selected.detail}
                 </p>
 
-                <div className="pt-4 border-t border-[var(--rule)]">
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--ink-subtle)] mb-3">
-                    Shipped Using This Stack ({linkedProjects.length})
+                <div className="pt-4 border-t border-[var(--border)]">
+                  <p className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-subtle)] mb-3">
+                    Used in ({linked.length})
                   </p>
-                  <div className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
-                    {linkedProjects.map((proj) => (
+                  <div className="space-y-2">
+                    {linked.map((proj) => (
                       <button
                         key={proj.id}
                         type="button"
-                        onClick={() => inspectProject(proj.id)}
-                        className="w-full py-2.5 flex items-center justify-between gap-3 text-left group cursor-pointer"
+                        onClick={() => openProject(proj.id)}
+                        className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent-border)] text-left group cursor-pointer transition-colors"
                       >
-                        <span className="text-sm font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
-                          <span className="font-mono text-xs text-[var(--ink-subtle)] mr-2">
-                            {proj.number}
-                          </span>
-                          {proj.title}
-                        </span>
-                        <ArrowDownRight
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-[var(--text)] group-hover:text-[var(--accent)] transition-colors truncate">
+                            {proj.title}
+                          </p>
+                          <p className="text-xs text-[var(--text-subtle)] truncate">
+                            {proj.subtitle}
+                          </p>
+                        </div>
+                        <ArrowUpRight
                           size={14}
-                          className="text-[var(--ink-subtle)] group-hover:text-[var(--accent)] shrink-0"
+                          className="text-[var(--text-subtle)] group-hover:text-[var(--accent)] shrink-0"
                         />
                       </button>
                     ))}
@@ -125,7 +118,7 @@ export default function Skills() {
                 </div>
               </motion.div>
             </AnimatePresence>
-          </div>
+          </TiltCard>
         </div>
       </div>
     </section>

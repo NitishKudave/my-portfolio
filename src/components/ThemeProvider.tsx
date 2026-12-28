@@ -2,19 +2,19 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-export type ThemeMode = "light" | "dark";
+export type ThemeMode = "dark" | "light";
 
-const STORAGE_KEY = "nmk-atelier-theme-v3";
-const THEME_EVENT = "nmk-atelier-theme-change";
+const STORAGE_KEY = "nmk-spatial-theme-v4";
+const THEME_EVENT = "nmk-spatial-theme-change";
 
 function getSnapshot(): ThemeMode {
-  if (typeof window === "undefined") return "light";
+  if (typeof window === "undefined") return "dark";
   const saved = window.localStorage.getItem(STORAGE_KEY);
-  return saved === "dark" ? "dark" : "light";
+  return saved === "light" ? "light" : "dark";
 }
 
 function getServerSnapshot(): ThemeMode {
-  return "light";
+  return "dark";
 }
 
 function subscribe(callback: () => void): () => void {
@@ -31,7 +31,7 @@ export function useTheme() {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggleTheme = () => {
-    const next: ThemeMode = theme === "light" ? "dark" : "light";
+    const next: ThemeMode = theme === "dark" ? "light" : "dark";
     window.localStorage.setItem(STORAGE_KEY, next);
     document.documentElement.setAttribute("data-theme", next);
     window.dispatchEvent(new CustomEvent(THEME_EVENT));
@@ -40,7 +40,7 @@ export function useTheme() {
   return { theme, toggleTheme };
 }
 
-/** Syncs data-theme attribute on <html> with persisted Atelier/Nocturne preference. */
+/** Syncs data-theme attribute on <html> with persisted dark/light preference. */
 export default function ThemeSync() {
   const { theme } = useTheme();
 

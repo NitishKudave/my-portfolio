@@ -23,18 +23,17 @@ import { PROFILE } from "@/data/portfolio";
 interface PaletteItem {
   id: string;
   label: string;
-  group: "Navigate" | "Actions" | "Social";
+  group: "Navigate" | "Actions" | "Links";
   keywords: string;
   icon: React.ReactNode;
   action: () => void;
 }
 
-/** Crisp keyboard quick-navigation index triggered via Ctrl+K / Cmd+K. */
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copied, setCopied] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
@@ -46,71 +45,69 @@ export default function CommandPalette() {
         setOpen(false);
       }
     };
-
-    const onCustomOpen = () => setOpen(true);
+    const onOpen = () => setOpen(true);
 
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("open-command-palette", onCustomOpen);
+    window.addEventListener("open-command-palette", onOpen);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("open-command-palette", onCustomOpen);
+      window.removeEventListener("open-command-palette", onOpen);
     };
   }, []);
 
   const items: PaletteItem[] = useMemo(() => {
     const jump = (id: string) => {
       setOpen(false);
-      const target = document.getElementById(id);
-      if (target) target.scrollIntoView({ behavior: "smooth" });
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     };
 
     return [
       {
         id: "about",
-        label: "01 · Practice & Ethos",
+        label: "About",
         group: "Navigate",
-        keywords: "about bio stats overview ethos",
+        keywords: "about bio details",
         icon: <User size={15} className="text-[var(--accent)]" />,
         action: () => jump("about"),
       },
       {
         id: "projects",
-        label: "02 · Selected Work & Schematics",
+        label: "Projects",
         group: "Navigate",
-        keywords: "orbinex oneasha rajnify ring concierge icmr amr iat projects",
+        keywords: "orbinex oneasha ring concierge rajnify icmr amr iat work",
         icon: <FolderGit2 size={15} className="text-[var(--accent)]" />,
         action: () => jump("projects"),
       },
       {
         id: "experience",
-        label: "03 · Work History",
+        label: "Experience",
         group: "Navigate",
-        keywords: "experience career raygain globe minds sagveek",
+        keywords: "raygain globe minds sagveek history",
         icon: <Briefcase size={15} className="text-[var(--accent)]" />,
         action: () => jump("experience"),
       },
       {
         id: "skills",
-        label: "04 · Capabilities Matrix",
+        label: "Skills",
         group: "Navigate",
-        keywords: "skills python django react nextjs flutter aws docker",
+        keywords: "python django react nextjs flutter aws docker",
         icon: <Cpu size={15} className="text-[var(--accent)]" />,
         action: () => jump("skills"),
       },
       {
         id: "contact",
-        label: "05 · Direct Dispatch",
+        label: "Contact",
         group: "Navigate",
-        keywords: "contact hire message email phone pune",
+        keywords: "email phone message hire",
         icon: <Mail size={15} className="text-[var(--accent)]" />,
         action: () => jump("contact"),
       },
       {
         id: "theme",
-        label: theme === "light" ? "Switch to Nocturne (Dark)" : "Switch to Atelier (Light)",
+        label: theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode",
         group: "Actions",
-        keywords: "theme light dark mode atelier nocturne",
-        icon: theme === "light" ? <Moon size={15} /> : <Sun size={15} />,
+        keywords: "theme light dark",
+        icon: theme === "dark" ? <Sun size={15} /> : <Moon size={15} />,
         action: () => {
           toggleTheme();
           setOpen(false);
@@ -118,21 +115,21 @@ export default function CommandPalette() {
       },
       {
         id: "copy-email",
-        label: copiedEmail ? `Copied ${PROFILE.email}` : "Copy Email Address",
+        label: copied ? `Copied ${PROFILE.email}` : "Copy Email Address",
         group: "Actions",
-        keywords: "email gmail copy mail",
-        icon: copiedEmail ? <Check size={15} className="text-[var(--live)]" /> : <Copy size={15} />,
+        keywords: "email copy gmail",
+        icon: copied ? <Check size={15} className="text-[var(--accent)]" /> : <Copy size={15} />,
         action: () => {
           navigator.clipboard?.writeText(PROFILE.email);
-          setCopiedEmail(true);
-          setTimeout(() => setCopiedEmail(false), 1800);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1800);
         },
       },
       {
-        id: "download-cv",
+        id: "cv",
         label: "Download Resume (PDF)",
         group: "Actions",
-        keywords: "cv resume pdf download",
+        keywords: "cv resume pdf",
         icon: <ArrowDownToLine size={15} />,
         action: () => {
           setOpen(false);
@@ -144,9 +141,9 @@ export default function CommandPalette() {
       },
       {
         id: "github",
-        label: "Open GitHub (@NitishKudave)",
-        group: "Social",
-        keywords: "git code repositories",
+        label: "GitHub (@NitishKudave)",
+        group: "Links",
+        keywords: "github code repos",
         icon: <ExternalLink size={15} />,
         action: () => {
           setOpen(false);
@@ -155,9 +152,9 @@ export default function CommandPalette() {
       },
       {
         id: "linkedin",
-        label: "Open LinkedIn Profile",
-        group: "Social",
-        keywords: "linkedin network profile",
+        label: "LinkedIn Profile",
+        group: "Links",
+        keywords: "linkedin profile",
         icon: <ExternalLink size={15} />,
         action: () => {
           setOpen(false);
@@ -165,29 +162,29 @@ export default function CommandPalette() {
         },
       },
     ];
-  }, [copiedEmail, theme, toggleTheme]);
+  }, [copied, theme, toggleTheme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;
     return items.filter(
-      (item) => item.label.toLowerCase().includes(q) || item.keywords.toLowerCase().includes(q)
+      (i) => i.label.toLowerCase().includes(q) || i.keywords.toLowerCase().includes(q)
     );
   }, [items, query]);
 
-  const safeSelected = filtered.length > 0 ? Math.min(selectedIndex, filtered.length - 1) : 0;
+  const safeIdx = filtered.length > 0 ? Math.min(selectedIndex, filtered.length - 1) : 0;
 
-  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (filtered.length === 0) return;
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!filtered.length) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % filtered.length);
+      setSelectedIndex((p) => (p + 1) % filtered.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+      setSelectedIndex((p) => (p - 1 + filtered.length) % filtered.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      filtered[safeSelected]?.action();
+      filtered[safeIdx]?.action();
     }
   };
 
@@ -198,21 +195,20 @@ export default function CommandPalette() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-xs flex items-start justify-center pt-[14vh] px-4"
+          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-start justify-center pt-[14vh] px-4"
           onClick={() => setOpen(false)}
         >
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, scale: 0.97, y: -10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            transition={{ duration: 0.16 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg border border-[var(--rule-strong)] shadow-2xl overflow-hidden"
+            className="w-full max-w-lg rounded-2xl border border-[var(--border-strong)] shadow-2xl overflow-hidden"
             style={{ background: "var(--modal-bg)" }}
           >
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--rule)]">
-              <Search size={16} className="text-[var(--ink-subtle)] shrink-0" />
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border)]">
+              <Search size={16} className="text-[var(--text-subtle)] shrink-0" />
               <input
                 type="text"
                 autoFocus
@@ -221,56 +217,51 @@ export default function CommandPalette() {
                   setQuery(e.target.value);
                   setSelectedIndex(0);
                 }}
-                onKeyDown={handleInputKeyDown}
-                placeholder="Jump to section, switch theme, or copy email..."
-                className="w-full bg-transparent text-sm text-[var(--ink)] placeholder-[var(--ink-subtle)] outline-none font-mono"
+                onKeyDown={handleKeyDown}
+                placeholder="Jump to a section or action..."
+                className="w-full bg-transparent text-sm text-[var(--text)] placeholder-[var(--text-subtle)] outline-none"
               />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="p-1 text-[var(--ink-subtle)] hover:text-[var(--ink)] cursor-pointer"
-                aria-label="Close command index"
+                className="p-1 text-[var(--text-subtle)] hover:text-[var(--text)] cursor-pointer"
+                aria-label="Close quick search"
               >
-                <X size={15} />
+                <X size={16} />
               </button>
             </div>
 
-            <div className="max-h-80 overflow-y-auto divide-y divide-[var(--rule)]">
+            <div className="max-h-80 overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <p className="text-center text-xs font-mono text-[var(--ink-subtle)] py-8">
-                  NO MATCHING INDEX ENTRIES
+                <p className="text-center text-sm text-[var(--text-subtle)] py-8">
+                  No matching results.
                 </p>
               ) : (
-                filtered.map((item, idx) => {
-                  const active = idx === safeSelected;
+                filtered.map((item, i) => {
+                  const active = i === safeIdx;
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      onMouseEnter={() => setSelectedIndex(idx)}
+                      onMouseEnter={() => setSelectedIndex(i)}
                       onClick={item.action}
-                      className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors cursor-pointer ${
+                      className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm cursor-pointer transition-colors ${
                         active
-                          ? "bg-[var(--accent-soft)] text-[var(--ink)] font-medium"
-                          : "text-[var(--ink-muted)] hover:bg-[var(--surface-hover)]"
+                          ? "bg-[var(--accent-soft)] text-[var(--text)] font-medium"
+                          : "text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
                       }`}
                     >
                       <span className="flex items-center gap-3">
                         {item.icon}
                         <span>{item.label}</span>
                       </span>
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--ink-subtle)]">
+                      <span className="text-[11px] font-mono text-[var(--text-subtle)]">
                         {item.group}
                       </span>
                     </button>
                   );
                 })
               )}
-            </div>
-
-            <div className="px-4 py-2.5 border-t border-[var(--rule)] flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-[var(--ink-subtle)] bg-[var(--bg)]">
-              <span>↑↓ Navigate · ↵ Select</span>
-              <span>ESC Close</span>
             </div>
           </motion.div>
         </motion.div>
